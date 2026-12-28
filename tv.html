@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14212e">
+<link rel="icon" href="data:,">
+<title>Noctive TV</title>
+<style>
+  :root { --accent: #ffc3a4; --ink: #14212e; --bg: #14212e; --fg: #f3f1ee; --muted: #b9c4cf; --tile: #22364a; --line: #34495e; color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { margin: 0; display: flex; flex-direction: column-reverse; height: 100dvh; background: var(--bg); color: var(--fg);
+         font: 16px/1.4 'Segoe UI', system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; border-radius: 12px; background: var(--tile); cursor: pointer; touch-action: manipulation; }
+  button:active { background: var(--accent); color: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .main { background: var(--accent); color: var(--ink); padding: 12px 22px; font-weight: 600; }
+  svg { display: block; width: 24px; height: 24px; fill: currentColor; }
+
+  #screen { position: relative; flex: 1; min-height: 0; background: #000; }
+  video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+  #cover { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+           padding: 20px; background: #000a; text-align: center; }
+  #cover h1 { margin: 0; font-size: 26px; font-weight: 600; } #cover h1 b { color: var(--accent); }
+  #cover.clear { background: none; pointer-events: none; }
+  #cover p { margin: 0; max-width: 460px; }
+  #cover .main { font-size: 20px; padding: 18px 36px; border-radius: 40px; }
+  body:not(.off) #cover h1, #cover p:empty { display: none; }
+  #cover i { width: 34px; height: 34px; border: 4px solid #fff3; border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  /* Landscape: a single row on top of the picture */
+  #remote { display: flex; justify-content: center; gap: 22px; background: var(--bg);
+            padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
+  .off #remote { display: none; }
+  #remote div { display: flex; gap: 6px; min-width: 0; }
+  #pad { flex: 0 1 474px; } #play { flex: 0 1 264px; }
+  #remote button { flex: 1 1 0; min-width: 0; max-width: 60px; height: 46px; display: grid; place-items: center; font-weight: 600; touch-action: none; }
+  #remote span { display: none; }
+  #remote button:active span { color: inherit; }
+  #up { order: 2; } #left { order: 1; } #down { order: 3; } #right { order: 4; } #ok { order: 5; }
+  #write-b { order: 6; } #apps-b { order: 7; } #sound-b { order: 8; }
+
+  /* In full screen, or on a phone held sideways, the bar goes over the picture and hides by itself */
+  @media (orientation: landscape) {
+    .full #remote { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 26px;
+                    background: linear-gradient(#000c, #0000); transition: opacity .25s; }
+    .full.idle #remote { opacity: 0; pointer-events: none; }
+    .full.idle video { cursor: none; }
+    .full #remote button:not(:active) { background: #22364ad9; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #remote { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-bottom: 26px; background: linear-gradient(#000c, #0000); transition: opacity .25s; }
+    .idle #remote { opacity: 0; pointer-events: none; }
+    #remote button:not(:active) { background: #22364ad9; }
+  }
+
+  /* Portrait: the picture on top and the whole remote below, always in view */
+  @media (orientation: portrait) {
+    body { flex-direction: column; padding-top: env(safe-area-inset-top); --key: clamp(46px, 8.2vh, 88px); }
+    body:not(.off) #screen { flex: none; height: 56.25vw; }
+    #remote { flex: 1; min-height: 0; flex-direction: column-reverse; align-items: center; justify-content: space-evenly; gap: 10px;
+              padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+    #remote div { width: min(100%, 480px); flex: none; gap: 10px; }
+    #remote #pad { display: grid; grid-template: repeat(3, var(--key)) / repeat(3, 1fr); grid-template-areas: 'back up apps' 'left ok right' 'write down sound'; }
+    #remote button { max-width: none; height: var(--key); border-radius: 18px; align-content: center; gap: 4px; }
+    #remote span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+    #remote svg { width: max(24px, calc(var(--key) * .38)); height: auto; }
+    #up { grid-area: up; } #left { grid-area: left; } #down { grid-area: down; } #right { grid-area: right; } #ok { grid-area: ok; font-size: 20px; }
+    #back { grid-area: back; } #write-b { grid-area: write; } #apps-b { grid-area: apps; } #sound-b { grid-area: sound; }
+    #remote #back, #remote #write-b, #remote #apps-b, #remote #sound-b { background: none; }
+    #remote #back:active, #remote #write-b:active, #remote #apps-b:active, #remote #sound-b:active { background: var(--accent); }
+  }
+  #playpause { color: var(--ink); background: var(--accent) !important; }
+  #cross, .muted #waves { display: none; } .muted #cross { display: inline; }
+
+  /* next to the picture and not at the bottom: the on-screen keyboard would cover it there */
+  #write { position: relative; z-index: 2; display: flex; gap: 8px; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); background: var(--bg); }
+  #write input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid #45607a; background: #0e1822; -webkit-user-select: text; user-select: text; }
+  #write button { padding: 0 14px; }
+  @media (orientation: portrait) { #write { flex-wrap: wrap; } #write input { flex: 1 0 100%; } #write button { flex: 1; height: 44px; } }
+  #apps { position: absolute; z-index: 3; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; background: var(--bg);
+          padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  #apps header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  #apps h2 { margin: 0; font-size: 20px; font-weight: 600; }
+  #apps header button { padding: 10px 16px; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  #list button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 128px; padding: 14px 10px; overflow-wrap: anywhere; }
+  #list img { width: 56px; height: 56px; object-fit: contain; border-radius: 12px; }
+  #toast { position: absolute; z-index: 4; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px);
+           padding: 12px 18px; border-radius: 12px; background: var(--line); pointer-events: none; white-space: pre-line; text-align: center; }
+  #toast:empty { display: none; }
+</style>
+</head>
+<body class="off">
+<main id="screen">
+  <video id="v" playsinline></video>
+  <div id="cover">
+    <h1><b>Noctive</b> TV</h1>
+    <i id="spin" hidden></i>
+    <p id="note" role="status"></p>
+    <button id="go" class="main">▶ Watch Noctive TV</button>
+  </div>
+</main>
+<form id="write" hidden>
+  <input name="text" maxlength="300" placeholder="Type in the app…" aria-label="Text for the app" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <button class="main">Send</button>
+  <button type="button" data-key="67" aria-label="Backspace" title="Backspace">⌫</button>
+  <button type="button" data-key="66" aria-label="Enter" title="Enter">⏎</button>
+  <button type="button" id="write-x" aria-label="Close" title="Close">✕</button>
+</form>
+<nav id="remote" aria-label="TV remote">
+  <div id="pad">
+    <button id="back" data-key="4" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg><span>Back</span></button>
+    <button id="up" data-key="19" aria-label="Up" title="Up"><svg viewBox="0 0 24 24"><path d="M12 7l7 9H5z"/></svg></button>
+    <button id="apps-b" aria-label="Open another app" title="Open another app"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Apps</span></button>
+    <button id="left" data-key="21" aria-label="Left" title="Left"><svg viewBox="0 0 24 24"><path d="M7 12l9-7v14z"/></svg></button>
+    <button id="ok" data-key="23" aria-label="Select" title="Select">OK</button>
+    <button id="right" data-key="22" aria-label="Right" title="Right"><svg viewBox="0 0 24 24"><path d="M17 12l-9 7V5z"/></svg></button>
+    <button id="write-b" aria-label="Type in the app" title="Type in the app"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zM5 9v2h2V9zm4 0v2h2V9zm4 0v2h2V9zm4 0v2h2V9zM7 13v2h10v-2z"/></svg><span>Keyboard</span></button>
+    <button id="down" data-key="20" aria-label="Down" title="Down"><svg viewBox="0 0 24 24"><path d="M12 17L5 8h14z"/></svg></button>
+    <button id="sound-b" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path id="waves" d="M14.5 7.8v2.3a2.5 2.5 0 0 1 0 3.8v2.3a4.6 4.6 0 0 0 0-8.4zM14.5 3.4v2.1a7 7 0 0 1 0 13v2.1a9 9 0 0 0 0-17.2z"/><path id="cross" d="M15 9.4L16.4 8l2.6 2.6L21.6 8 23 9.4 20.4 12l2.6 2.6-1.4 1.4-2.6-2.6-2.6 2.6-1.4-1.4 2.6-2.6z"/></svg><span>Sound</span></button>
+  </div>
+  <div id="play">
+    <button data-key="89" aria-label="Rewind" title="Rewind"><svg viewBox="0 0 24 24"><path d="M11.5 12L20 18V6zM3 12l8.5 6V6z"/></svg></button>
+    <button id="playpause" data-key="85" aria-label="Play or pause" title="Play or pause"><svg viewBox="0 0 24 24"><path d="M2.5 5v14l9.5-7zM14 5h3v14h-3zM19 5h3v14h-3z"/></svg></button>
+    <button data-key="90" aria-label="Fast forward" title="Fast forward"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6zM12.5 6v12l8.5-6z"/></svg></button>
+    <button id="stop" aria-label="Stop" title="Pauses the app and stops showing it here"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+    <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
+  </div>
+</nav>
+<section id="apps" hidden>
+  <header><h2>My apps</h2><button id="apps-x">Close</button></header>
+  <div id="list"></div>
+</section>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script src="player.js"></script>
+<script>
+  translatePage();
+  const $ = (s) => document.querySelector(s);
+  const v = $('#v'), body = document.body;
+
+  let toastTimer;
+  function toast(text, ms) {
+    $('#toast').textContent = text;
+    clearTimeout(toastTimer);
+    if (text) toastTimer = setTimeout(() => toast(''), ms || 4000);
+  }
+
+  // ---- Watching ----
+  // Over the picture: some text and, if something has to be tapped, a button. No button means it is connecting.
+  let onGo = watch;
+  function cover(text, button, action) {
+    $('#cover').hidden = false;
+    $('#cover').classList.toggle('clear', !text && !button);
+    $('#spin').hidden = Boolean(button);
+    $('#note').textContent = text;
+    $('#go').hidden = !button;
+    $('#go').textContent = button || '';
+    onGo = action || watch;
+  }
+  $('#go').addEventListener('click', () => onGo());
+
+  let slow, again, tries = 0, wanted = false;
+  const player = livePlayer(v, 0.9, (error) => {
+    clearTimeout(slow);
+    // a brief cut (switching Wi-Fi, Android restarted) fixes itself; if the TV closed the link, there is nothing to go back to
+    if (error.gone || ++tries > 5) return cover(error.message, t('Try again'));
+    cover(t('The picture cut out. Reconnecting…'));
+    again = setTimeout(watch, 1500);
+  });
+  function watch() {
+    clearTimeout(again);
+    clearTimeout(slow);
+    wanted = true;
+    body.classList.remove('off');
+    cover(t('Connecting to the TV…'));
+    slow = setTimeout(() => cover(t('No picture from the TV yet. Make sure it’s still on at the PC.'), t('Try again')), 20000);
+    player.start(base + '/tv/' + Math.random().toString(36).slice(2)).then(() => {
+      clearTimeout(slow);
+      tries = 0;
+      $('#cover').hidden = true;
+      wake();
+    }, (error) => {
+      if (error.name === 'AbortError') return; // another try replaced it
+      clearTimeout(slow);
+      if (error.name === 'NotAllowedError') cover('', t('▶ Keep watching'));
+      else if (!player.on()) cover(error.message, t('Try again'));
+    });
+  }
+  // if the network fails, the picture stops for a moment while it stores more: the spinner says so without covering it
+  let frozen;
+  v.addEventListener('waiting', () => {
+    clearTimeout(frozen);
+    frozen = setTimeout(() => { if (player.on() && !v.paused && v.readyState < 3 && $('#cover').hidden) cover(''); }, 700);
+  });
+  v.addEventListener('playing', () => { clearTimeout(frozen); if ($('#cover').classList.contains('clear')) $('#cover').hidden = true; });
+  function leave() {
+    wanted = false;
+    clearTimeout(again);
+    clearTimeout(slow);
+    player.stop();
+    body.classList.add('off');
+    cover('', t('▶ Watch Noctive TV'));
+  }
+  // The pause button controls the app on the TV, not this picture. But the phone may pause it on its own (a call, switching apps), and in
+  // the iPhone's full screen the buttons are Apple's: then the TV is told as well.
+  let held = false; // the app was paused from that full screen
+  v.addEventListener('pause', () => setTimeout(() => {
+    if (!player.on() || !v.paused) return;
+    if (v.webkitDisplayingFullscreen) { held = true; press(127); }
+    else cover('', t('▶ Keep watching'), () => { $('#cover').hidden = true; v.play().catch(watch); });
+  }, 300));
+  v.addEventListener('play', () => { if (held) press(126); held = false; });
+  // when leaving its full screen, the iPhone pauses the video on its own: the picture goes on and the app stays as it was
+  v.addEventListener('webkitendfullscreen', () => { held = false; if (player.on()) v.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && wanted && !player.on()) watch(); });
+
+  // how this device is doing: the PC writes it in its log (Diagnostics), to know what happened if it looks or sounds bad
+  setInterval(() => { if (player.on() && !document.hidden) api('/health', player.health()).catch(() => {}); }, 15000);
+
+  // ---- Controlling the TV ----
+  // What is pressed travels in order, one request at a time: while one is on its way, the rest waits together for the next
+  const queue = [];
+  let sending = false;
+  async function tell(events) {
+    events.forEach((ev) => {
+      const last = queue[queue.length - 1];
+      if (ev.action === 'move' && last && last.action === 'move') queue.pop(); // for a moving finger, what matters is where it is now
+      queue.push(ev);
+    });
+    if (sending) return;
+    sending = true;
+    try { while (queue.length) await api('/input', queue.splice(0, 50)); } catch (error) { queue.length = 0; toast(error.message); }
+    sending = false;
+  }
+  const press = (code) => tell([{ t: 'key', code }, { t: 'key', code, up: true }]);
+
+  // holding it down repeats it, like on a real remote
+  document.querySelectorAll('[data-key]').forEach((button) => {
+    const code = Number(button.dataset.key);
+    let timer = null;
+    const up = () => { if (timer === null) return; clearTimeout(timer); timer = null; tell([{ t: 'key', code, up: true }]); };
+    const repeat = () => { tell([{ t: 'key', code, repeat: true }]); timer = setTimeout(repeat, 130); };
+    button.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      up();
+      tell([{ t: 'key', code }]);
+      timer = setTimeout(repeat, 450);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => button.addEventListener(name, up));
+    button.addEventListener('click', (e) => { if (!e.detail || !self.PointerEvent) press(code); }); // with the keyboard, or in an old browser
+    button.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  // the buttons do not take the focus: deleting a letter or sending the text does not close the phone's keyboard
+  ['#remote', '#write'].forEach((s) => $(s).addEventListener('mousedown', (e) => { if (!e.target.matches('input')) e.preventDefault(); }));
+
+  // the picture is touched like Android's screen; whatever lands on the black bars does not count
+  function spot(e) {
+    const r = v.getBoundingClientRect(), s = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    return {
+      x: (e.clientX - r.left - (r.width - v.videoWidth * s) / 2) / (v.videoWidth * s),
+      y: (e.clientY - r.top - (r.height - v.videoHeight * s) / 2) / (v.videoHeight * s),
+    };
+  }
+  let touching = false;
+  const touch = (action, e) => tell([Object.assign({ t: 'touch', action }, spot(e))]);
+  v.addEventListener('pointerdown', (e) => {
+    wake();
+    const { x, y } = spot(e);
+    if (!e.isPrimary || e.button || !(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
+    touching = true;
+    v.setPointerCapture(e.pointerId);
+    touch('down', e);
+  });
+  v.addEventListener('pointermove', (e) => { if (!touching) wake(); else if (e.isPrimary) touch('move', e); });
+  ['pointerup', 'pointercancel'].forEach((name) => v.addEventListener(name, (e) => {
+    if (!touching || !e.isPrimary) return;
+    touching = false;
+    touch('up', e);
+  }));
+  v.addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.pointerType === 'mouse') press(4); });
+  v.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    tell([Object.assign({ t: 'scroll', h: e.deltaX / 100, v: -e.deltaY / 100 }, spot(e))]);
+  }, { passive: false });
+
+  // a PC keyboard or a TV remote: same as in the TV window
+  const KEYS = { Escape: 4, Enter: 66, Backspace: 67, Delete: 112, ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22,
+    Home: 122, End: 123, PageUp: 92, PageDown: 93, MediaPlayPause: 85, MediaRewind: 89, MediaFastForward: 90 };
+  function onKey(e) {
+    const code = KEYS[e.key], down = e.type === 'keydown';
+    if (e.target.closest('button, input') || !$('#apps').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (down && code === 66 && !$('#cover').hidden && !$('#go').hidden) return $('#go').click(); // the OK button on a TV remote
+    if (!player.on()) return;
+    if (!code && (e.key.length > 1 || !down)) return;
+    e.preventDefault();
+    tell([code ? { t: 'key', code, up: !down, repeat: e.repeat } : { t: 'text', text: e.key }]);
+  }
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('keyup', onKey);
+
+  // ---- This page's own buttons ----
+  $('#stop').addEventListener('click', () => { press(127); leave(); });
+  $('#sound-b').addEventListener('click', () => { v.muted = !v.muted; });
+  v.addEventListener('volumechange', () => body.classList.toggle('muted', v.muted));
+
+  // On the iPhone only the video can take up the whole screen; everywhere else it is the entire page, remote included
+  const fullNow = () => document.fullscreenElement || document.webkitFullscreenElement;
+  $('#full').addEventListener('click', () => {
+    const page = document.documentElement, enter = page.requestFullscreen || page.webkitRequestFullscreen;
+    if (fullNow()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (enter && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) enter.call(page);
+    else try { v.webkitEnterFullscreen(); } catch (error) { toast(t('This browser doesn’t do full screen.')); }
+  });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((name) => document.addEventListener(name, () => {
+    body.classList.toggle('full', Boolean(fullNow()));
+    wake();
+  }));
+  let idle;
+  function wake() {
+    body.classList.remove('idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => body.classList.add('idle'), 4000);
+  }
+  $('#remote').addEventListener('pointerdown', wake);
+
+  const write = $('#write');
+  $('#write-b').addEventListener('click', () => { write.hidden = !write.hidden; if (!write.hidden) write.text.focus(); });
+  $('#write-x').addEventListener('click', () => { write.hidden = true; });
+  write.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (write.text.value) tell([{ t: 'text', text: write.text.value }]);
+    write.text.value = '';
+  });
+
+  async function openApps() {
+    const list = $('#list');
+    $('#apps').hidden = false;
+    list.textContent = t('Looking for your apps…');
+    try {
+      const { apps } = await api('/apps');
+      list.textContent = apps.length ? '' : t('There are no apps on the TV yet.');
+      apps.forEach((app) => {
+        const button = document.createElement('button'), img = new Image();
+        img.src = app.img;
+        img.alt = '';
+        button.append(img, app.label);
+        button.addEventListener('click', async () => {
+          $('#apps').hidden = true;
+          toast(t('Opening {name}…', { name: app.label }), 60000);
+          try { await api('/open', { pkg: app.pkg }); toast(''); } catch (error) { toast(error.message, 8000); }
+        });
+        list.append(button);
+      });
+    } catch (error) { list.textContent = error.message; }
+  }
+  $('#apps-b').addEventListener('click', openApps);
+  $('#apps-x').addEventListener('click', () => { $('#apps').hidden = true; });
+  // with no app open, Android's screen is empty: it starts by picking one
+  $('#go').addEventListener('click', () => {
+    api('/input', []).catch(() => {}); // the TV gets the controls ready now, so the first button does not have to wait
+    api('/apps').then(({ open }) => { if (!open) openApps(); }, () => {});
+  }, { once: true });
+</script>
+</body>
+</html>

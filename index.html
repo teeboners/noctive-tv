@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Noctive TV</title>
+<link rel="stylesheet" href="themes/overlay.css">
+<link rel="stylesheet" href="themes/common.css">
+<link rel="stylesheet" href="themes/window.css">
+<link rel="stylesheet" href="themes/curtain.css">
+<link rel="stylesheet" href="themes/dial.css">
+</head>
+<body>
+<!-- each theme's stage -->
+<div class="sky only-window"></div>
+<div class="frame only-window"></div>
+<div class="blind" aria-hidden="true"><b></b><span>Opening…</span></div>
+<div class="frame-top only-window"></div>
+<div class="sill only-window"></div>
+<div class="wall only-window"></div>
+<div class="glow only-curtain"></div>
+<div id="tvset" class="not-window"><div class="glass">
+  <button id="preview" tabindex="-1" aria-hidden="true"><span class="art"></span><b></b><small></small></button>
+  <div class="static only-dial"></div><div class="scanlines only-dial"></div>
+</div></div>
+<div class="stage only-curtain"></div>
+<div class="drape left"></div><div class="drape right"></div>
+<canvas id="fabric" class="only-curtain" width="1920" height="946" aria-hidden="true"></canvas>
+<svg id="ticks" class="only-dial" viewBox="0 0 548 442" aria-hidden="true"></svg>
+
+<header>
+  <div id="brand"><svg class="only-window" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><clipPath id="mv"><rect x="42" y="42" width="428" height="428" rx="54"/></clipPath></defs><rect width="512" height="512" rx="112" fill="#14212e"/><g clip-path="url(#mv)"><path d="M42 42h428v428H42z" fill="#ffb59c"/><circle cx="110" cy="150" r="44" fill="#fff1dc"/><path d="M20 330l92-86 40 34L256 120l92 142 62-58 92 96v190H20z" fill="#7488be"/><path d="M256 120l58 90-28 26-30-34-34 40-26-34z" fill="#ffffff"/><path d="M20 366c66-44 118-46 172-10 70 46 162 34 300-46v180H20z" fill="#2f4d75"/></g><path d="M172 40h22v432h-22zM318 40h22v432h-22z" fill="#14212e"/></svg><span id="title"></span></div>
+  <div id="day"></div>
+  <div id="clock"></div>
+  <div class="top-right">
+    <button class="pill focusable castOn" data-action="cast" title="Cast to another device" aria-label="Cast to another device"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6.5A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14M3 12a7 7 0 0 1 7 7M3 15.500A3.500 3.500 0 0 1 6.500 19M3 19h.01"/></svg></button>
+    <button class="pill focusable" data-action="fullscreen" title="Full screen (F11)" aria-label="Full screen"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/></svg></button>
+    <button class="pill focusable power" data-action="quit" title="Turn off" aria-label="Turn off"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v8M7 6.300a8 8 0 1 0 10 0"/></svg></button>
+  </div>
+</header>
+<main>
+  <button id="knob" class="focusable only-dial" aria-label="Open what’s tuned in"><span class="wheel"></span><span>OK</span></button>
+  <p id="appsNote" role="status"></p>
+  <div id="dial">
+    <div id="shelf">
+      <div class="band"><h2 class="only-dial">Apps</h2>
+        <div class="row" id="official">
+          <button class="tile focusable" data-app="play" data-pkg="com.android.vending" data-label="Play Store" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path fill="#fbbc04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#4285f4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#34a853" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#ea4335" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg></span><span class="name">Play Store</span><small>Get more apps</small></button>
+          <button class="tile focusable" data-app="downloader" data-action="dl" data-label="Downloader"><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.500 2h5v8.500H19L12 17.500 5 10.500h4.500zM3 19.500h18V22H3z"/></svg></span><span class="name">Downloader</span><small>Enter a code or link and it installs itself</small></button>
+          <button class="tile focusable" data-app="youtube" data-pkg="com.google.android.youtube.tv" data-label="YouTube" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><span class="name">YouTube</span><small class="missing">Install from Play Store</small></button>
+          <button class="tile focusable long" data-app="music" data-pkg="com.google.android.youtube.tvmusic" data-label="YouTube Music" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg></span><span class="name">YouTube Music</span><small class="missing">Install from Play Store</small></button>
+          <button class="tile focusable" data-app="spotify" data-pkg="com.spotify.tv.android" data-label="Spotify" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></span><span class="name">Spotify</span><small class="missing">Install from Play Store</small></button>
+          <button class="tile focusable" data-app="twitch" data-pkg="tv.twitch.android.app" data-label="Twitch" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span><span class="name">Twitch</span><small class="missing">Install from Play Store</small></button>
+          <button class="tile focusable" data-app="kick" data-pkg="com.kick.mobile" data-label="Kick" data-store><span class="face"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span><span class="name">Kick</span><small class="missing">Install from Play Store</small></button>
+        </div>
+      </div>
+      <div class="band"><h2 class="only-dial">My apps</h2><div class="row" id="apps"></div></div>
+    </div>
+    <div id="options">
+      <div class="band"><h2 class="only-dial">Download</h2>
+        <div class="row">
+          <button class="tile focusable" data-action="downloads" data-label="My downloads" title="Progress and files"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h6l2 2.500h9v10h-17z"/></svg><span class="name">My downloads</span><small>Progress and files</small></button>
+          <button class="tile focusable" data-web="https://www.google.com" data-label="Browser" title="Apps you download install themselves"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg><span class="name">Browser</span><small>Apps you download install themselves</small></button>
+          <button class="tile focusable" data-action="apk" data-label="Install from this PC" title=".apk .apkm .xapk .apks"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4 7.700l8 4.300 8-4.300M12 12v8.500"/></svg><span class="name">Install from this PC</span><small>.apk .apkm .xapk .apks</small></button>
+        </div>
+      </div>
+      <div class="band"><h2 class="only-dial">System</h2>
+        <div class="row">
+          <button class="tile focusable" data-action="update" data-label="New version" title="Download and install it" hidden><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11M7.500 10l4.500 4.500 4.500-4.500M4.500 20.500h15"/></svg><span class="name">New version</span><small>Download and install it</small></button>
+          <button class="tile focusable" data-action="hardware" data-label="Performance" title="Memory, cores, and graphics"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5.500 13.500H11L10 21l8-11h-5.500z"/></svg><span class="name">Performance</span><small>Memory, cores, and graphics</small></button>
+          <button class="tile focusable" data-action="refresh" data-label="Refresh apps" title="Look for newly installed apps"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 3v4h-4"/></svg><span class="name">Refresh apps</span><small>Look for newly installed apps</small></button>
+          <button class="tile focusable" data-action="restart" data-label="Restart Android" title="If something gets stuck"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500V8a2 2 0 0 1 2-2h11M15.500 3L18.500 6l-3 3M19 14.500V16a2 2 0 0 1-2 2H6M8.500 21L5.500 18l3-3"/></svg><span class="name">Restart Android</span><small>If something gets stuck</small></button>
+          <button class="tile focusable" data-action="settings" data-label="Personalize" title="Theme, name, color, and language"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg><span class="name">Personalize</span><small>Theme, name, color, and language</small></button>
+        </div>
+      </div>
+    </div>
+    <div id="needle" class="only-dial"></div>
+  </div>
+</main>
+
+<section id="android" hidden>
+  <nav class="abar" aria-label="App controls">
+    <canvas id="valance" class="only-curtain" width="1920" height="230" aria-hidden="true"></canvas>
+    <div>
+      <button data-k="tv" title="The app stays open"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6.500 9.200V19.500h11V9.200"/></svg>Menu</button>
+      <button data-k="back" title="Esc or right-click works too"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg>Back</button>
+      <span class="dpad">
+        <button data-k="left" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.500 6v12L7 12z"/></svg></button><button data-k="up" aria-label="Up"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 15.500h12L12 7z"/></svg></button>
+        <button data-k="down" aria-label="Down"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 8.500h12L12 17z"/></svg></button><button data-k="right" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 6v12L17 12z"/></svg></button>
+        <button data-k="ok" title="Select">OK</button>
+      </span>
+    </div>
+    <div id="appName">Android</div>
+    <div>
+      <label title="For when the sound is too quiet even at full volume. Each app remembers its own setting"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.200a8.200 8.200 0 0 1 0 11.600"/></svg><span>Boost</span>
+        <input id="boost" type="range" min="0" max="20" value="0" aria-label="Boost"><output id="boostDb">Normal</output></label>
+      <button data-k="cast" id="castBtn" title="Watch this app on another TV, a Chromecast, any browser, or with friends online"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6.5A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14M3 12a7 7 0 0 1 7 7M3 15.500A3.500 3.500 0 0 1 6.500 19M3 19h.01"/></svg><span>Cast</span></button>
+      <button data-k="fullscreen" id="fsBtn" class="icon" title="Full screen (F11)" aria-label="Full screen"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/></svg></button>
+      <button data-k="kill" class="icon" title="Close app" aria-label="Close app"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </nav>
+  <div class="reveal"></div>
+  <div class="deck" role="group" aria-label="Playback">
+    <input id="seek" type="range" min="0" value="0" aria-label="Position">
+    <div><button data-k="back" title="Esc or right-click works too"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg>Back</button><span id="minute"></span></div>
+    <div class="keys">
+      <button data-code="88" title="Previous" aria-label="Previous"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.500v12H6zM19 6v12l-9-6z"/></svg></button>
+      <button data-code="89"><svg class="stroke ten" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a8 8 0 1 1-8 8M14.500 2L11.500 5l3 3"/><text x="12" y="16" text-anchor="middle">10</text></svg><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.500 6v12L3 12zM20.500 6v12L12 12z"/></svg></button>
+      <button data-code="85" class="play"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5v14l11.500-7z"/><path class="stop" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg></button>
+      <button data-code="90"><svg class="stroke ten" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a8 8 0 1 0 8 8M9.500 2l3 3-3 3"/><text x="12" y="16" text-anchor="middle">10</text></svg><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 6v12l8.500-6zM3.500 6v12l8.500-6z"/></svg></button>
+      <button data-code="87" title="Next" aria-label="Next"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 6H18v12h-2.500zM5 6v12l9-6z"/></svg></button>
+    </div>
+    <div id="playing"></div>
+  </div>
+  <canvas id="screen"></canvas>
+</section>
+<div id="over">
+  <ol aria-hidden="true"></ol>
+  <form class="say"><input name="text" maxlength="500" placeholder="Message the party…" autocomplete="off" aria-label="Message to the party"><button tabindex="-1">Send<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button></form>
+</div>
+
+<div id="dl" class="modal">
+  <form>
+    <label>App code or link <input class="focusable" name="url" placeholder="Like 12345 or https://example.com/app.apk" autocomplete="off"></label>
+    <button class="focusable" type="submit">Download and install</button>
+    <small>If the link is a web page, it opens here, and any app you download there installs itself.</small>
+  </form>
+</div>
+<div id="downloads" class="modal">
+  <form class="wide">
+    <h3>My downloads</h3>
+    <div id="dlList" class="list"></div>
+    <button class="focusable" type="button" name="folder">Open the folder on this PC</button>
+  </form>
+</div>
+<div id="settings" class="modal">
+  <form class="wide">
+    <h3>Personalize</h3>
+    <fieldset><legend>Theme</legend>
+      <label class="themes"><input class="focusable" type="radio" name="theme" value="window"><img src="themes/preview-window.jpg" alt=""><span>Picture Window</span></label>
+      <label class="themes"><input class="focusable" type="radio" name="theme" value="curtain"><img src="themes/preview-curtain.jpg" alt=""><span>Curtain</span></label>
+      <label class="themes"><input class="focusable" type="radio" name="theme" value="dial"><img src="themes/preview-dial.jpg" alt=""><span>Dial</span></label>
+    </fieldset>
+    <div class="pair">
+      <label>Name of your TV <input class="focusable" name="name" maxlength="40"></label>
+      <label>Language <select class="focusable" name="language"></select></label>
+    </div>
+    <label>Accent color <input class="focusable" name="accent" type="color"></label>
+    <label id="wallBox">Your own view for the window <input class="focusable" name="wallpaper" type="file" accept="image/*"></label>
+    <button class="focusable second" type="button" name="clearWall">Back to the mountains</button>
+    <button class="focusable" type="submit">Save</button>
+  </form>
+</div>
+<div id="hw" class="modal">
+  <form>
+    <h3>Performance</h3>
+    <small id="hwPc"></small>
+    <label>Memory (RAM) for Android <select class="focusable" name="ram"></select></label>
+    <label>Processor cores, at most <select class="focusable" name="cores"></select></label>
+    <label>Graphics <select class="focusable" name="gpu"></select></label>
+    <small>Without the graphics card, Android uses the processor much more.</small>
+    <label>Resolution <select class="focusable" name="height"></select></label>
+    <button class="focusable" type="submit">Save and restart Android</button>
+    <small>This closes any open apps. Nothing gets deleted.</small>
+  </form>
+</div>
+<div id="cast" class="modal">
+  <form>
+    <h3>Cast to another device</h3>
+    <p id="castInfo"></p>
+    <div id="castList" class="list"></div>
+    <button class="focusable second" type="button" name="link">Watch in a browser (phone, tablet, PC, another TV)</button>
+    <button class="focusable second" type="button" name="room">Watch party with chat: online or on your network</button>
+    <button class="focusable second" type="button" name="wireless">Windows wireless display (Miracast)</button>
+  </form>
+</div>
+<div id="room" class="modal">
+  <form>
+    <h3>Watch party</h3>
+    <p>Anyone with the link sees what you see, with sound, and can chat with you. The link stops working when you end the party.</p>
+    <label>How people join <select class="focusable" name="way">
+      <option value="ip">Directly to this PC, using your public IP</option>
+      <option value="url">Through a Cloudflare link: no router setup</option>
+      <option value="lan">On your network only: Wi-Fi or cable</option>
+    </select></label>
+    <small id="wayNote"></small>
+    <div class="pair">
+      <label>Maximum guests <select class="focusable" name="max"></select></label>
+      <label>Frames per second <select class="focusable" name="fps">
+        <option value="30">30 FPS (movies)</option>
+        <option value="60">60 FPS (sports)</option>
+      </select></label>
+    </div>
+    <label>Password (optional) <input class="focusable" name="password" maxlength="64" autocomplete="off" placeholder="No password"></label>
+    <button class="focusable" type="submit">Start the party</button>
+    <small>Works in any browser: PC, Android, iPhone, and iPad.</small>
+  </form>
+</div>
+<aside id="onair" hidden aria-label="Casting">
+  <div class="onair-head"><b><span id="onairTitle"></span><small id="chatPeople"></small></b><button class="focusable" type="button" name="hide" title="Hide. The cast button brings it back" aria-label="Hide"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="onairInfo"></p>
+  <div id="share"><span id="onairLink"></span><button class="focusable" type="button" name="copy"><span>Copy</span><span>Copied</span></button></div>
+  <div class="acts">
+    <button class="focusable" type="button" name="both" title="Some apps won’t let their sound come out on both sides. With those, you only hear it on the PC"></button>
+    <button class="focusable danger" type="button" name="stop"></button>
+  </div>
+  <label id="onPicture" class="check"><input class="focusable" type="checkbox"> <span>Show the chat on the picture too</span></label>
+  <section id="chat" hidden aria-label="Party chat">
+    <ol id="chatList" aria-live="polite"></ol>
+    <form class="say"><input class="focusable" name="text" maxlength="500" placeholder="Message the party…" autocomplete="off" aria-label="Message to the party"><button class="focusable">Send<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button></form>
+  </section>
+</aside>
+<div id="setup" class="modal">
+  <form class="wide">
+    <h3>Set up your TV</h3>
+    <p id="setupInfo"></p>
+    <label class="check"><input class="focusable" type="checkbox" name="accept" required> <span>I’ve read and accept the <a href="#" data-web="https://developer.android.com/studio/terms">Android SDK license</a></span></label>
+    <div class="bar" hidden><i></i></div>
+    <small id="setupState"></small>
+    <button class="focusable" type="submit">Download and set up</button>
+  </form>
+</div>
+<div id="update" class="modal">
+  <form class="wide">
+    <h3>Update Noctive TV</h3>
+    <p id="updateInfo"></p>
+    <div class="bar" hidden><i></i></div>
+    <small id="updateState"></small>
+    <button class="focusable" type="submit">Download and install</button>
+  </form>
+</div>
+<div id="toast"></div>
+<div id="appMenu" class="modal">
+  <form>
+    <h3 id="amTitle"></h3>
+    <small id="amInfo"></small>
+    <div id="amButtons" class="list"></div>
+  </form>
+</div>
+<div id="launchError" class="modal">
+  <form class="wide">
+    <h3>Couldn’t open the app</h3>
+    <p id="launchErrorText" style="white-space:pre-wrap"></p>
+    <button class="focusable" type="submit">Back to my apps</button>
+  </form>
+</div>
+
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="overlay.js"></script>
+<script src="themes/curtain.js"></script>
+<script src="themes/themes.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s), language = () => document.documentElement.lang;
+  // the page is written in English and changes to the chosen language before it is first painted
+  document.documentElement.lang = window.tv.language;
+  setTexts(window.tv.texts);
+  translatePage();
+  const settings = $('#settings'), form = $('#settings form');
+
+  // each user's preferences; without localStorage, the defaults are used. "prefs" belongs to Mi Smart TV, the former name of this app,
+  // which may still be in use on this PC: it is read the first time and never changed
+  const load = () => { try { return JSON.parse(localStorage.getItem('settings') ?? localStorage.getItem('prefs')) || {}; } catch { return {}; } };
+  // empty accent: the theme's own color
+  const loadPrefs = () => {
+    const p = { name: 'Noctive TV', theme: 'window', accent: '', wallpaper: '', ...load() };
+    if (p.name === 'Mi Smart TV') p.name = 'Noctive TV';
+    if (!Object.hasOwn(THEMES, p.theme)) p.theme = 'window';
+    if (p.accent === '#7c5cff') p.accent = ''; // the former default purple
+    return p;
+  };
+  let prefs = loadPrefs();
+  function applyPrefs() {
+    const root = document.documentElement, set = (name, value) => (value ? root.style.setProperty(name, value) : root.style.removeProperty(name));
+    $('#title').textContent = document.title = prefs.name;
+    set('--accent', prefs.accent);
+    set('--accent-ink', prefs.accent && inkOn(prefs.accent));
+    set('--wallpaper', prefs.wallpaper && `url("${prefs.wallpaper}")`);
+    root.classList.toggle('has-wallpaper', Boolean(prefs.wallpaper));
+    theme.use(prefs.theme);
+  }
+  applyPrefs();
+
+  let toastTimer;
+  function toast(msg, ms = 3500) {
+    $('#toast').textContent = msg; $('#toast').classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), ms);
+  }
+  const errText = (e) => e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  async function busy(msg, fn) {
+    toast(msg, 600000);
+    try { const r = await fn(); $('#toast').classList.remove('show'); return r; }
+    catch (e) { toast(errText(e), 8000); }
+  }
+
+  const tick = () => {
+    const now = new Date();
+    const time = new Intl.DateTimeFormat(language(), { hour: language() === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).formatToParts(now);
+    $('#clock').textContent = time.filter(({ type }) => type !== 'dayPeriod').map(({ value }) => value).join('').trim(); // 9:41, without AM or PM
+    const day = now.toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#day').textContent = language() === 'es' ? day.replace(',', '') : day; // in Spanish it goes without the comma
+  };
+  tick(); setInterval(tick, 10000);
+
+  let noted = [''];
+  const note = (...text) => { noted = text; $('#appsNote').textContent = t(...text); };
+  const APP_HINT = en('Right-click or press the Menu key for options');
+  const installed = new Map(); // package → what is known about that app
+  let shownApps = '';
+  function showApps(list) {
+    if (JSON.stringify(list) === shownApps) return;
+    shownApps = JSON.stringify(list);
+    installed.clear();
+    for (const app of list) installed.set(app.pkg, app);
+    // the ones that already have a tile of their own are not repeated in My apps
+    for (const tile of document.querySelectorAll('#official [data-store]')) {
+      const app = installed.get(tile.dataset.pkg);
+      tile.querySelector('.missing')?.toggleAttribute('hidden', Boolean(app));
+      if (app) list = list.filter((other) => other !== app);
+    }
+    const focused = document.activeElement?.closest('#apps [data-pkg]')?.dataset.pkg;
+    $('#apps').replaceChildren(...list.map(({ pkg, label, img }) => {
+      const b = document.createElement('button');
+      b.className = 'tile focusable' + (label.length > 11 ? ' long' : '');
+      Object.assign(b.dataset, { pkg, label });
+      const make = (tag, props) => Object.assign(document.createElement(tag), props);
+      const icon = make('img', { src: img, alt: '', onload: () => theme.tint(b, icon) }), face = make('span', { className: 'face' });
+      face.append(icon);
+      b.append(face, make('span', { className: 'name', textContent: label }), make('small', { textContent: t(APP_HINT) }));
+      return b;
+    }));
+    theme.refresh();
+    if (focused) $(`#apps [data-pkg="${focused}"]`)?.focus();
+  }
+  async function refreshApps() {
+    const list = await window.tv.apps();
+    // null: Android is not running, so there is no telling which apps there are (they have not been deleted)
+    if (!list) return note(en('Android isn’t running. Try “Restart Android.”'));
+    showApps(list);
+    note(list.length ? '' : en('No apps yet. Get some from Play Store or Downloader, and they’ll show up here.'));
+  }
+
+  // Turns Android on, or restarts it. Meanwhile the last list of apps is shown; the first time, it offers to download Android.
+  const STARTING = en('Starting Android… This takes about 15 seconds. If you pick an app, it opens as soon as it’s ready.');
+  async function boot(start = window.tv.startAndroid, starting = STARTING) {
+    const missing = await window.tv.setupMissing();
+    if (missing) return openSetup(missing);
+    note(starting);
+    try { await start(); } catch (e) { return note(errText(e)); }
+    await refreshApps();
+  }
+
+  const actions = {
+    dl: () => openModal(dlBox, dlForm.url),
+    downloads: async () => { renderDownloads(await window.tv.listDownloads()); openModal(dlPanel, dlPanel.querySelector('.focusable')); },
+    apk: async () => { const n = await busy(t('Installing…'), () => window.tv.installApk()); if (n) { toast(t('{name} is installed.', { name: n })); refreshApps(); } },
+    fullscreen: () => window.tv.toggleFullscreen(),
+    quit: () => { toast(t('Turning off…')); window.tv.quit(); },
+    refresh: () => busy(t('Looking for apps…'), refreshApps),
+    restart: () => boot(window.tv.restartAndroid),
+    hardware: openHardware,
+    cast: openCast,
+    update() {
+      $('#updateInfo').textContent = t('Version {version} is out ({size}). Once it’s downloaded, the TV closes and opens again on its own in less than a minute. Your apps and settings stay as they are.', { version: newVersion.version, size: mb(newVersion.size) });
+      openModal($('#update'), $('#update button'));
+    },
+    settings() {
+      form.name.value = prefs.name; form.theme.value = prefs.theme; form.language.value = language();
+      showThemeFields();
+      openModal(settings, settings.querySelector(':checked'));
+    },
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('#knob, #preview') ? theme.current() : e.target.closest('.tile, .pill, a'); if (!t) return;
+    if (t.matches('a')) e.preventDefault();
+    if (t.dataset.action) actions[t.dataset.action]();
+    else if (t.dataset.web) window.tv.openWeb(t.dataset.web);
+    else if (t.dataset.pkg) openApp(t);
+  });
+
+  let openingApp = null; // the last one picked: it takes the place of any other that was still opening
+  async function openApp(tile) {
+    const mine = openingApp = {};
+    androidTile = tile;
+    $('#appName').textContent = tile.dataset.label;
+    theme.opening(tile);
+    try {
+      await window.tv.launch(tile.dataset.pkg, 'store' in tile.dataset);
+    } catch (error) {
+      if (mine !== openingApp) return;
+      $('#launchErrorText').textContent = errText(error);
+      openModal($('#launchError'), $('#launchError button'));
+    } finally {
+      if (mine === openingApp) {
+        openingApp = null;
+        if (!androidOn && document.documentElement.dataset.phase === 'opening') theme.menu(); // it never got to show
+      }
+    }
+  }
+  $('#launchError form').addEventListener('submit', (e) => { e.preventDefault(); closeModal(); });
+
+  // each app's menu, with a right-click or the Menu key, like on a smart TV; clearing data and uninstalling ask first
+  const amBox = $('#appMenu');
+  amBox.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+  const APP_MENU = [
+    { action: 'open', text: en('Open') },
+    { action: 'cast', text: en('Cast to another device') },
+    { action: 'stop', text: en('Force stop'), done: en('{app} was stopped.') },
+    { action: 'clearData', text: en('Clear data'), done: en('The data for {app} was cleared.'), danger: true,
+      ask: en('Clear the data for {app}?'), warn: en('You’ll lose its settings and be signed out.'), yes: en('Yes, clear it') },
+    { action: 'uninstall', text: en('Uninstall'), done: en('{app} was uninstalled.'), danger: true,
+      ask: en('Uninstall {app}?'), warn: en('You’ll have to install it again to use it.'), yes: en('Yes, uninstall') },
+  ];
+  function menuButtons(buttons) {
+    $('#amButtons').replaceChildren(...buttons.map(({ text, danger, second, run }) => Object.assign(document.createElement('button'), {
+      type: 'button', className: 'focusable' + (danger ? ' danger' : '') + (second ? ' second' : ''), textContent: t(text), onclick: run,
+    })));
+    return $('#amButtons button');
+  }
+  function appMenu(tile) {
+    const { pkg, label } = tile.dataset, { version } = installed.get(pkg);
+    tile.focus(); // when the menu closes, the focus goes back to the app
+    $('#amTitle').textContent = label;
+    $('#amInfo').textContent = `${t('Version {version}', { version })} (${pkg})`;
+    openModal(amBox, menuButtons(APP_MENU.map((item) => ({ ...item, run: () => (item.ask ? confirmAction(tile, item) : appAction(tile, item)) }))));
+  }
+  function confirmAction(tile, item) {
+    $('#amTitle').textContent = t(item.ask, { app: tile.dataset.label });
+    $('#amInfo').textContent = t(item.warn);
+    menuButtons([{ text: item.yes, danger: true, run: () => appAction(tile, item) }, { text: en('Cancel'), second: true, run: closeModal }]).focus();
+  }
+  async function appAction(tile, { action, done }) {
+    closeModal();
+    castWhenShown = action === 'cast';
+    if (action === 'open' || action === 'cast') return openApp(tile);
+    const label = tile.dataset.label;
+    if (await busy(t('One moment…'), async () => { await window.tv.appAction(tile.dataset.pkg, action); return true; })) toast(t(done, { app: label }));
+  }
+  document.addEventListener('contextmenu', (e) => {
+    const tile = (e.target.closest('#knob, #preview') ? theme.current() : e.target).closest('.tile');
+    if (!installed.has(tile?.dataset.pkg)) return;
+    e.preventDefault();
+    appMenu(tile);
+  });
+
+  // Android inside the TV: the preload draws the picture (screen.js); the mouse, the keyboard, and the bar are handled here
+  const android = $('#android'), canvas = $('#screen'), over = $('#over'), onair = $('#onair');
+  let androidOn = false, androidTile = null, castWhenShown = false, hinted = false;
+  const HINT = en('Move the mouse to see Back and the playback controls. Everything else is at the top edge of the screen.');
+  const STORE_HINT = en('The first time, sign in with your Google account. What you install shows up in My apps.');
+  window.tv.onAndroidShow(() => {
+    androidOn = true;
+    theme.opened(() => { android.hidden = !androidOn; });
+    document.activeElement?.blur();
+    showBar(3000);
+    wake(5000);
+    const { pkg, store } = androidTile?.dataset ?? {}, toStore = store !== undefined && !installed.has(pkg);
+    if (openingApp && (toStore || !hinted)) toast(t(toStore ? STORE_HINT : HINT), 7000);
+    if (!toStore) hinted = true; // once is enough
+    if (castWhenShown) openCast();
+    castWhenShown = false;
+  });
+  window.tv.onAndroidHide(() => {
+    if (!androidOn) return;
+    hideBar();
+    rest();
+    androidOn = false;
+    theme.menu(() => { android.hidden = !androidOn; });
+    $('#appName').textContent = 'Android';
+    (androidTile?.isConnected ? androidTile : theme.current()).focus();
+  });
+
+  // an app is opening, from here or from another device
+  window.tv.onAndroidApp((pkg) => { $('#appName').textContent = $(`[data-pkg="${pkg}"]`)?.dataset.label ?? 'Android'; loadBoost(pkg); });
+
+  // Boost: each app remembers its own, so what one of them needed does not leave another one blaring
+  const boost = $('#boost');
+  let boostKey;
+  function applyBoost() {
+    $('#boostDb').textContent = boost.value > 0 ? `+${boost.value} dB` : 'Normal';
+    boost.style.setProperty('--v', `${boost.value * 5}%`);
+    window.tv.boost(Number(boost.value)).catch((e) => toast(errText(e), 8000));
+  }
+  function loadBoost(pkg) {
+    boostKey = `boost ${pkg}`;
+    boost.value = localStorage.getItem(boostKey) ?? localStorage.getItem(`amplificador ${pkg}`) ?? 0; // the second one is Mi Smart TV's
+    applyBoost();
+  }
+  boost.addEventListener('input', applyBoost);
+  boost.addEventListener('change', () => localStorage.setItem(boostKey, boost.value));
+
+  // the pointer's position as a fraction of the picture, leaving out the black bars of object-fit: contain
+  function frac(e) {
+    const r = canvas.getBoundingClientRect(), s = Math.min(r.width / canvas.width, r.height / canvas.height);
+    return {
+      x: (e.clientX - r.left - (r.width - canvas.width * s) / 2) / (canvas.width * s),
+      y: (e.clientY - r.top - (r.height - canvas.height * s) / 2) / (canvas.height * s),
+    };
+  }
+  const touch = (action, e) => window.tv.androidInput({ t: 'touch', action, ...frac(e) });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 3) window.tv.androidAction('back'); // the mouse's own back button
+    if (e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    touch('down', e);
+    if (e.pointerType === 'mouse') stepAside(); else wake();
+  });
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) touch('move', e); });
+  canvas.addEventListener('pointerup', (e) => { if (e.button === 0) touch('up', e); });
+  canvas.addEventListener('pointercancel', (e) => touch('up', e));
+  canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); window.tv.androidAction('back'); });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    window.tv.androidInput({ t: 'scroll', ...frac(e), h: e.deltaX / 100, v: -e.deltaY / 100 });
+  }, { passive: false });
+
+  // the PC's keyboard: Esc is Back; special keys go as Android keys and everything else as text (AltGr included: @, #…)
+  const AKEYS = { Escape: 4, Enter: 66, Backspace: 67, Delete: 112, Tab: 61, ArrowUp: 19, ArrowDown: 20,
+    ArrowLeft: 21, ArrowRight: 22, Home: 122, End: 123, PageUp: 92, PageDown: 93, MediaPlayPause: 85, MediaStop: 86, MediaTrackNext: 87,
+    MediaTrackPrevious: 88, MediaRewind: 89, MediaFastForward: 90, MediaPlay: 126, MediaPause: 127 };
+  const TYPING = 5000; // ms after a letter in which the space bar is still part of what is being typed
+  let typedAt = -TYPING;
+  function androidKey(e) {
+    if (!androidOn || $('.modal.open') || e.key === 'F11' || chat.contains(e.target) || over.contains(e.target)) return; // in the chat you type to the chat
+    e.preventDefault();
+    e.stopImmediatePropagation(); // the TV's own navigation does not see these keys
+    const pauses = e.key === ' ' && now && performance.now() - typedAt > TYPING;
+    const code = pauses ? 85 : AKEYS[e.key];
+    if (e.type === 'keydown' && (pauses || e.key.startsWith('Media'))) wake();
+    if (code) return window.tv.androidInput({ t: 'key', code, up: e.type === 'keyup', repeat: e.repeat });
+    if (e.type !== 'keydown') return;
+    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'v') return window.tv.androidPaste();
+    const altGr = e.getModifierState('AltGraph');
+    if (e.key.length > 1 || (!altGr && (e.ctrlKey || e.altKey || e.metaKey))) return;
+    typedAt = performance.now();
+    window.tv.androidInput({ t: 'text', text: e.key });
+  }
+  document.addEventListener('keydown', androidKey, true);
+  document.addEventListener('keyup', androidKey, true);
+
+  // the bar's buttons do not take the keyboard: Enter and the arrows keep going to the app
+  const abar = $('.abar');
+  abar.addEventListener('mousedown', (e) => { if (e.target !== boost) e.preventDefault(); }); // the boost is dragged
+  abar.addEventListener('click', (e) => {
+    const k = e.target.closest('button')?.dataset.k;
+    if (k === 'fullscreen') window.tv.toggleFullscreen();
+    else if (k === 'cast') openCast();
+    else if (k) window.tv.androidAction(k);
+  });
+  let fullScreen = false;
+  const showFullscreen = () => { $('#fsBtn').title = fullScreen ? t('Exit full screen (F11)') : t('Full screen (F11)'); };
+  window.tv.onFullscreen((on) => { fullScreen = on; showFullscreen(); });
+
+  // while you watch, the bar hides by itself; it comes back when the mouse touches the top edge and goes when the mouse leaves it
+  let barTimer;
+  function hideBar() { clearTimeout(barTimer); abar.classList.remove('show'); }
+  function hideBarLater(ms) {
+    clearTimeout(barTimer);
+    barTimer = setTimeout(() => { if (!abar.matches(':hover')) abar.classList.remove('show'); }, ms);
+  }
+  function showBar(ms = 2500) { abar.classList.add('show'); hideBarLater(ms); }
+  $('#android .reveal').addEventListener('pointerenter', () => showBar());
+  abar.addEventListener('pointerleave', () => hideBarLater(800));
+
+  // The strip at the bottom: Back, and the controls of whatever the app is playing. It comes when the mouse moves and leaves when it stays
+  // still. A click on the picture is for the app: the strip steps aside for a while, so it does not cover the app's own controls.
+  const deck = $('.deck'), seek = $('#seek');
+  let now = null, nowAt = 0; // what is playing (playback.js), and when it said so
+  let restTimer, backTimer;
+  function rest() { clearTimeout(restTimer); clearTimeout(backTimer); android.classList.remove('awake', 'aside'); }
+  function wake(ms = 3000) {
+    android.classList.add('awake');
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => (android.querySelector(':is(.deck, .abar):hover') || seek.matches(':active') ? wake() : android.classList.remove('awake')), ms);
+  }
+  function stepAside() {
+    android.classList.add('aside');
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => android.classList.remove('aside'), 4000);
+  }
+  // when something appears or goes away under a still mouse, the browser says that it moved
+  for (const el of [android, over]) el.addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) wake(); });
+
+  const time = (ms) => {
+    const s = Math.floor(ms / 1000), two = (n) => String(n).padStart(2, '0');
+    return `${s < 3600 ? Math.floor(s / 60) : `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}`}:${two(s % 60)}`;
+  };
+  function showMinute(at = Math.min(now.length, now.at + (performance.now() - nowAt) * now.speed)) {
+    seek.value = at;
+    seek.style.setProperty('--v', `${at / now.length * 100}%`);
+    seek.ariaValueText = $('#minute').textContent = `${time(at)} / ${time(now.length)}`;
+  }
+  function showPlaying() {
+    deck.classList.toggle('on', Boolean(now));
+    if (!now) return;
+    const label = (code, text) => { const b = deck.querySelector(`[data-code="${code}"]`); b.title = text; b.setAttribute('aria-label', text); return b; };
+    label(85, now.playing ? t('Pause (Space)') : t('Play (Space)'));
+    label(89, now.seek ? t('Back 10 seconds') : t('Rewind'));
+    label(90, now.seek ? t('Forward 10 seconds') : t('Fast forward'));
+    deck.classList.toggle('paused', !now.playing);
+    deck.classList.toggle('exact', now.seek);
+    deck.querySelector('[data-code="88"]').hidden = !now.previous;
+    deck.querySelector('[data-code="87"]').hidden = !now.next;
+    $('#playing').textContent = $('#playing').title = now.title;
+    seek.hidden = $('#minute').hidden = !(now.length > 0 && now.at >= 0);
+    seek.disabled = !now.seek;
+    seek.max = now.length;
+    if (!seek.hidden && !seek.matches(':active')) showMinute();
+  }
+  window.tv.onPlaying((playing) => { now = playing; nowAt = performance.now(); showPlaying(); });
+  setInterval(() => { if (androidOn && now?.speed && !seek.hidden && !seek.matches(':active')) showMinute(); }, 500);
+  seek.addEventListener('input', () => showMinute(Number(seek.value)));
+  seek.addEventListener('change', () => { window.tv.androidInput({ t: 'seek', to: Number(seek.value) }); seek.blur(); });
+  deck.addEventListener('mousedown', (e) => { if (e.target !== seek) e.preventDefault(); }); // like the bar: the keyboard stays with the app
+  deck.addEventListener('click', (e) => {
+    const { k, code } = e.target.closest('button')?.dataset ?? {};
+    if (k) window.tv.androidAction(k);
+    if (code) window.tv.androidInput({ t: 'key', code: Number(code) });
+  });
+
+  // a theme shows as soon as you pick it; closing without saving brings back the one from before
+  function showThemeFields() {
+    form.accent.value = prefs.accent || THEMES[prefs.theme].accent;
+    $('#wallBox').hidden = form.clearWall.hidden = prefs.theme !== 'window';
+  }
+  for (const radio of form.theme) radio.addEventListener('change', () => { Object.assign(prefs, { theme: radio.value, accent: '' }); applyPrefs(); showThemeFields(); });
+  form.wallpaper.addEventListener('change', () => {
+    const f = form.wallpaper.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { prefs.wallpaper = r.result; applyPrefs(); }; r.readAsDataURL(f);
+  });
+  form.clearWall.addEventListener('click', () => { prefs.wallpaper = ''; applyPrefs(); });
+  form.language.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => new Option(name, code)));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    prefs.name = form.name.value.trim() || 'Noctive TV'; prefs.accent = form.accent.value === THEMES[prefs.theme].accent ? '' : form.accent.value;
+    const code = form.language.value;
+    let result = en('Saved');
+    try { localStorage.setItem('settings', JSON.stringify(prefs)); } catch { result = en('That picture is too big to save. Use a smaller one.'); }
+    closeModal();
+    if (code !== language()) showLanguage(code, await window.tv.setLanguage(code));
+    toast(t(result));
+  });
+  // the language changes with the TV running: reloading the page would cut off whoever is watching
+  function showLanguage(code, dictionary) {
+    document.documentElement.lang = code;
+    setTexts(dictionary);
+    translatePage();
+    // and what the page wrote afterwards
+    tick(); note(...noted); showWayNote(); showFullscreen(); showCastButtons(); showPeople(); showPlaying();
+    if (castState) renderOnair();
+    for (const hint of document.querySelectorAll('#apps small')) hint.textContent = t(APP_HINT);
+    dlList.replaceChildren(); // it is drawn again when it opens
+    theme.refresh();
+  }
+
+  const dlBox = $('#dl'), dlForm = $('#dl form');
+  dlForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = dlForm.url.value.trim(); if (!v) return;
+    closeModal();
+    const r = await busy(t('Looking up {link}…', { link: v }), () => window.tv.download(v));
+    if (r?.page) toast(t('The page is open. Any app you download there installs itself. Press Esc to close it.'), 9000);
+    if (r?.name) dlForm.url.value = '';
+  });
+
+  // My downloads: updated row by row, so the focus is not lost while the progress moves
+  const dlPanel = $('#downloads'), dlList = $('#dlList');
+  const mb = (n) => t('{size} MB', { size: (n / 1e6).toLocaleString(language(), { maximumFractionDigits: 1 }) });
+  function statusOf(d) {
+    if (d.state === 'downloading') return d.progress >= 0 ? t('Downloading… {percent}%', { percent: Math.round(d.progress * 100) }) : t('Downloading… {size}', { size: mb(-d.progress) });
+    if (d.state === 'installing') return t('Installing on your TV…');
+    if (d.state === 'installed') return t('Installed, {size}', { size: mb(d.size) });
+    if (d.state === 'error') return d.error;
+    return d.app ? t('Ready to install, {size}', { size: mb(d.size) }) : t('File saved, {size}', { size: mb(d.size) });
+  }
+  function renderDownloads(list) {
+    const rows = new Map([...dlList.children].filter((r) => r.dataset.name).map((r) => [r.dataset.name, r]));
+    for (const [name, r] of rows) if (!list.some((d) => d.name === name)) r.remove();
+    list.forEach((d) => {
+      let r = rows.get(d.name);
+      if (!r) {
+        r = document.createElement('div'); r.className = 'dl-row'; r.dataset.name = d.name;
+        r.innerHTML = '<b></b><div class="acts"></div><div class="st"></div><div class="bar"><i></i></div>';
+        r.querySelector('b').textContent = d.name;
+        dlList.append(r);
+      }
+      const st = r.querySelector('.st');
+      st.textContent = statusOf(d);
+      st.className = 'st' + (d.state === 'error' ? ' err' : d.state === 'installed' ? ' ok' : '');
+      const bar = r.querySelector('.bar'), working = d.state === 'downloading' || d.state === 'installing';
+      bar.style.display = working ? '' : 'none';
+      bar.classList.toggle('busy', d.state === 'installing' || d.progress < 0);
+      bar.querySelector('i').style.width = d.progress > 0 ? d.progress * 100 + '%' : '0';
+      const acts = r.querySelector('.acts');
+      const want = working ? '' : (d.app && d.size ? 'install,' : '') + 'del';
+      if (acts.dataset.want !== want) { // the buttons are only made again if they change
+        acts.dataset.want = want;
+        acts.replaceChildren(...want.split(',').filter(Boolean).map((k) => Object.assign(document.createElement('button'), {
+          type: 'button', className: 'focusable' + (k === 'del' ? ' del' : ''), textContent: k === 'del' ? t('Delete') : t('Install'),
+          onclick: () => k === 'del' ? window.tv.deleteDownload(d.name) : window.tv.installDownload(d.name),
+        })));
+      }
+    });
+    if (!list.length && !dlList.querySelector('small')) dlList.innerHTML = `<small>${t('Nothing downloaded yet. Use Downloader or the Browser.')}</small>`;
+    if (list.length) dlList.querySelector('small')?.remove();
+  }
+  window.tv.onDownloads(renderDownloads);
+  window.tv.onDownloadsOpen(() => { if (!androidOn && !dlPanel.classList.contains('open')) { closeModal(); actions.downloads(); } });
+  dlPanel.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
+  dlPanel.querySelector('[name=folder]').addEventListener('click', () => window.tv.openDownloadsFolder());
+
+  // Performance: how much of the PC Android can use
+  const hwForm = $('#hw form');
+  async function openHardware() {
+    const { pc, options, recommended, current } = await window.tv.hardware();
+    $('#hwPc').textContent = t('This PC: {ram} GB of RAM, {threads} threads', { ram: pc.ram / 1024, threads: pc.threads }) + (pc.gpu ? `, ${pc.gpu}` : '');
+    const text = {
+      ram: (v) => t('{size} GB', { size: v / 1024 }), cores: (v) => t('{count} cores', { count: v }), height: (v) => (v === 720 ? t('720p (lighter)') : '1080p'),
+      gpu: (v) => (v === 'host' ? t('Use the graphics card') : t('No graphics card (if the picture looks wrong)')),
+    };
+    for (const [key, values] of Object.entries(options)) {
+      hwForm[key].replaceChildren(...values.map((v) => new Option(text[key](v) + (v === recommended[key] ? ` ${t('(recommended)')}` : ''), JSON.stringify(v), false, v === current[key])));
+    }
+    openModal($('#hw'), hwForm.ram);
+  }
+  hwForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(['ram', 'cores', 'gpu', 'height'].map((key) => [key, JSON.parse(hwForm[key].value)]));
+    closeModal();
+    boot(() => window.tv.setHardware(values));
+  });
+
+  // Casting: what Android shows and plays, on another device on the network
+  const castBox = $('#cast'), castForm = $('#cast form');
+  // castState: { name, link, room, viewers, both } while casting; room: { max, password, way, notes } if it is a watch party;
+  // viewers: how many devices are watching; both: the sound comes out there and on the PC too
+  let castState = null, hideTimer;
+  const onairButton = (name) => onair.querySelector(`[name=${name}]`);
+  function renderOnair() {
+    const { name, link, room, viewers, both } = castState;
+    $('#onairTitle').textContent = room ? t('Watch party') : t('Casting');
+    $('#chatPeople').hidden = $('#onPicture').hidden = !room;
+    $('#onairInfo').textContent = room
+      ? room.password ? t('Room for {max}, with a password. Send this link to whoever you want to invite:', room) : t('Room for {max}. Send this link to whoever you want to invite:', room)
+      : !link ? t('Showing on {name}, a couple of seconds behind.', { name: t(name) })
+      : viewers ? viewers === 1 ? t('One device is watching. To add another, open this link on it:') : t('{viewers} devices are watching. To add another, open this link on it:', { viewers })
+      : t('Open this link in a browser on the other device, on the same network as this PC. You can watch the TV there and control it too:');
+    $('#onairLink').textContent = link;
+    $('#share').hidden = !link;
+    onairButton('both').hidden = Boolean(room); // in a party it always plays here too
+    onairButton('both').textContent = both ? t('Play sound only there') : t('Play sound here too');
+    onairButton('stop').textContent = room ? t('End the party') : t('Stop');
+  }
+  // a column next to the picture, which shrinks to make room for it (--side, in common.css). At a party, closing it leaves the chat on the picture
+  function showOnair(show) {
+    clearTimeout(hideTimer);
+    onair.hidden = !show;
+    if (!castState?.room) return;
+    if (show) chatForm.text.focus(); else wake(6000);
+  }
+  async function openCast() {
+    if (castState) return showOnair(onair.hidden);
+    $('#castInfo').textContent = t('Looking for devices on your network…');
+    $('#castList').replaceChildren();
+    openModal(castBox, castForm.link);
+    const devices = await window.tv.castDevices();
+    if (castState || !castBox.classList.contains('open')) return;
+    $('#castInfo').textContent = devices.length ? t('Pick where to watch:')
+        : t('No TV or Chromecast with Google Cast was found. Make sure it’s on and connected to the same network as this PC.');
+    $('#castList').replaceChildren(...devices.map((device) => Object.assign(document.createElement('button'), {
+      type: 'button', className: 'focusable', textContent: device.name,
+      onclick() { closeModal(); busy(t('Connecting to {name}…', device), () => window.tv.castStart(device)).then(() => castState && toast(t('Casting to {name}', { name: t(castState.name) }))); },
+    })));
+    $('#castList button')?.focus();
+  }
+  castForm.addEventListener('submit', (e) => e.preventDefault());
+  castForm.link.addEventListener('click', () => { closeModal(); busy(t('Getting the link ready…'), window.tv.castLink); });
+  castForm.wireless.addEventListener('click', () => { closeModal(); window.tv.castWireless(); });
+  onairButton('hide').addEventListener('click', () => showOnair(false));
+  onairButton('copy').addEventListener('click', async () => {
+    await window.tv.copy(castState.link);
+    $('#share').classList.add('copied');
+    setTimeout(() => $('#share').classList.remove('copied'), 2000);
+  });
+  onairButton('both').addEventListener('click', () => window.tv.castBoth());
+  onairButton('stop').addEventListener('click', () => window.tv.castStop());
+  function showCastButtons() {
+    for (const button of [$('.castOn'), $('#castBtn')]) button.classList.toggle('on', Boolean(castState));
+    $('.castOn').title = castState ? t('Casting. See the link or stop') : t('Cast to another device');
+    $('#castBtn span').textContent = castState ? t('Casting') : t('Cast');
+  }
+  window.tv.onCastState((state) => {
+    const before = castState;
+    castState = state;
+    chat.hidden = !state?.room;
+    if (state) renderOnair();
+    if (state?.room && !before?.room) {
+      for (const list of [chatList, $('#over ol')]) list.replaceChildren();
+      showPeople({ people: [], max: state.room.max });
+      addChat({ system: true, text: en('The party is on. They see the app you open, not this menu.') });
+      // what the host has to know about that way of sharing (opening the port by hand, the IP in plain sight…)
+      for (const [text, params] of state.room.notes) addChat({ system: true, text, params });
+    }
+    // Opens along with the link. With no chat in it, it is no longer needed once the first device connects, and it hides.
+    if (!state || state.link !== before?.link) showOnair(Boolean(state?.link));
+    else if (!state.room && state.viewers && !before.viewers && !onair.hidden) hideTimer = setTimeout(() => showOnair(false), 4000);
+    showCastButtons();
+  });
+
+  // Watch party: how people join, how many can, and a password if you want one
+  const roomForm = $('#room form');
+  roomForm.max.replaceChildren(...Array.from({ length: 10 }, (_, i) => new Option(String(i + 1), String(i + 1), false, i === 3)));
+  const WAY_NOTES = {
+    ip: en('From anywhere, over your own internet. Windows asks for administrator permission to open a port and, if your router doesn’t open it by itself, the TV tells you how. Each person uses up to {mbps} Mb/s of your upload.'),
+    url: en('From anywhere, even if you can’t change the router. It goes through Cloudflare, free and with no account. The first time, it downloads 53 MB. Each person uses up to {mbps} Mb/s of your upload.'),
+    lan: en('Only for people connected to your own network. Windows asks for permission the first time.'),
+  };
+  const showWayNote = () => { $('#wayNote').textContent = t(WAY_NOTES[roomForm.way.value], { mbps: roomForm.fps.value === '60' ? 8 : 4 }); };
+  roomForm.addEventListener('change', showWayNote);
+  showWayNote();
+  castForm.room.addEventListener('click', () => { closeModal(); openModal($('#room'), roomForm.way); });
+  roomForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    closeModal();
+    const options = { way: roomForm.way.value, max: Number(roomForm.max.value), fps: Number(roomForm.fps.value), password: roomForm.password.value };
+    roomForm.password.value = '';
+    await busy(options.way === 'url' ? t('Starting the party… The link usually takes less than half a minute to work.') : t('Starting the party… This takes a few seconds.'),
+      () => window.tv.roomOpen(options));
+  });
+
+  // Party chat: the same one the viewers see; the host writes from here
+  const chat = $('#chat'), chatList = $('#chatList'), chatForm = $('#chat form');
+  function addChat({ from, text, params, host, system }) {
+    const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 40;
+    const li = document.createElement('li');
+    if (system) { li.className = 'sys'; li.textContent = t(text, params); } else {
+      const who = Object.assign(document.createElement('b'), { textContent: host ? t('You') : from });
+      li.append(who, ' ', text);
+      dress(li, who.textContent);
+    }
+    chatList.append(li);
+    if (atBottom) chatList.scrollTop = chatList.scrollHeight;
+  }
+  const showOver = chatOnPicture(over, $('#onPicture input'), chatList);
+  $('#onPicture').addEventListener('change', () => wake(6000)); // they see right away what it looks like
+  let party = { people: [], max: 0 };
+  function showPeople({ people, max } = party) {
+    party = { people, max };
+    $('#chatPeople').textContent = t('{count} of {max}', { count: people.length, max }) + (people.length ? `: ${people.join(', ')}` : '');
+  }
+  window.tv.onRoomEvent((event) => {
+    if (event.type === 'people') showPeople(event);
+    if (event.type !== 'message') return;
+    addChat(event);
+    showOver();
+  });
+  for (const { text } of [chatForm, $('#over form')]) text.form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (text.value.trim()) window.tv.roomSay(text.value.trim());
+    text.value = '';
+  });
+  // Esc gives the keyboard back to the app or the menu. On the way up: otherwise the app would get half a Back
+  chat.addEventListener('keyup', (e) => { if (e.key === 'Escape') document.activeElement.blur(); });
+
+  // The first time on this PC: download Android from Google
+  const setupForm = $('#setup form');
+  const gb = (n) => t('{size} GB', { size: (n / 1e9).toLocaleString(language(), { maximumFractionDigits: 2 }) });
+  function openSetup({ size, accepted }) {
+    $('#setupInfo').textContent = t('Noctive TV runs on Android TV, which belongs to Google. The first time, it’s downloaded from their servers ({size}), and it takes up about 10 GB. You only do this once, and if it gets cut off you can pick up where you left off.', { size: gb(size) });
+    note(en('Android TV hasn’t been downloaded yet. To do it, use “Restart Android.”'));
+    openModal($('#setup'), setupForm.accept);
+    if (!accepted) return;
+    // the license was already accepted, almost always in the installer: it starts, or goes on, by itself
+    setupForm.accept.checked = true;
+    setupForm.querySelector('[type=submit]').click();
+  }
+  window.tv.onSetupProgress(({ name, step, done, total }) => {
+    const bar = $('#setup .bar');
+    bar.hidden = false;
+    bar.classList.toggle('busy', step === 'unpacking');
+    bar.firstElementChild.style.width = `${done / total * 100}%`;
+    $('#setupState').textContent = step === 'downloading' ? t('Downloading {name}… {done} of {total}', { name: t(name), done: gb(done), total: gb(total) })
+      : t('Unpacking {name}… This can take a couple of minutes.', { name: t(name) });
+  });
+  setupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submit = setupForm.querySelector('[type=submit]');
+    submit.disabled = true;
+    try {
+      await window.tv.setupInstall();
+      closeModal();
+      boot(undefined, en('Starting Android for the first time… This takes a couple of minutes. If you pick an app, it opens as soon as it’s ready.'));
+    } catch (error) {
+      $('#setup .bar').hidden = true;
+      $('#setupState').textContent = errText(error);
+    } finally { submit.disabled = false; }
+  });
+
+  // A newer version of the TV: asked when it opens, and the menu offers it if there is one
+  let newVersion = null;
+  window.tv.findUpdate().then((update) => { newVersion = update; $('[data-action=update]').hidden = !update; });
+  window.tv.onUpdateProgress((part) => {
+    $('#update .bar').hidden = false;
+    $('#update .bar i').style.width = `${part * 100}%`;
+    $('#updateState').textContent = t('Downloading… {percent}%', { percent: Math.round(part * 100) });
+  });
+  $('#update form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submit = $('#update button');
+    submit.disabled = true;
+    try {
+      await window.tv.downloadUpdate();
+      if (!$('#update').classList.contains('open')) return; // it was closed in the meantime: this is no time to close the TV
+      $('#updateState').textContent = t('Installing… The TV will close and open again on its own.');
+      await window.tv.installUpdate();
+    } catch (error) {
+      $('#update .bar').hidden = true;
+      $('#updateState').textContent = errText(error);
+    } finally { submit.disabled = false; }
+  });
+
+  let opener = null;
+  function openModal(box, first) { opener = document.activeElement; box.classList.add('open'); first.focus(); }
+  function closeModal() {
+    const m = $('.modal.open');
+    m?.classList.remove('open');
+    if (m === settings) { prefs = loadPrefs(); form.wallpaper.value = ''; applyPrefs(); }
+    opener?.focus();
+  }
+
+  // remote control: arrows, Enter, Esc
+  const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('#chat input, #over input')) return; // here the arrows move the text cursor
+    const modal = $('.modal.open');
+    if (e.key === 'Escape' && modal) return closeModal();
+    const dir = dirs[e.key]; if (!dir) return;
+    if (e.target.matches('select, input:not([type=file]):not([type=color])') && (dir === 'left' || dir === 'right')) return;
+    e.preventDefault();
+    const active = document.activeElement;
+    // in the menu, left and right stay in the row (or go on to the casting column), and up and down change rows
+    const rows = document.documentElement.dataset.theme === 'dial' ? '.band' : '#shelf, #options, .top-right', row = !modal && active.closest(rows), side = dir === 'left' || dir === 'right';
+    const items = [...(modal ?? document).querySelectorAll(modal ? '.focusable' : 'header .focusable, main .focusable, #onair .focusable')]
+      .filter((el) => el.getClientRects().length && (el === active || !row || row.contains(el) === side || onair.contains(el)));
+    if (!items.includes(active)) return (modal ? items[0] : theme.current()).focus();
+    const rects = items.map((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+    let next = items[nextIndex(rects, items.indexOf(active), dir)];
+    // going back to the apps lands where you were, without skipping them when coming from above or below
+    if (!side && rows !== '.band' && next !== active && (next.closest('#shelf') || active.closest('.top-right, #options')) && !next.closest('#onair')) next = theme.current();
+    if (modal) { next.focus(); next.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else next.focus({ preventScroll: true });
+  });
+
+  theme.current().focus({ preventScroll: true });
+  window.tv.onToast((msg) => toast(msg, 8000));
+  window.tv.onAppsChanged(refreshApps);
+
+  // last time's apps show right away; meanwhile Android starts out of sight
+  window.tv.savedApps().then((list) => { if (list && !shownApps) showApps(list); });
+  boot();
+</script>
+</body>
+</html>

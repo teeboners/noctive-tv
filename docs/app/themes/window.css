@@ -1,0 +1,77 @@
+/* Picture Window: a window onto the mountains that changes with the time of day; the apps stand on the sill */
+html[data-theme=window] {
+  --bg: #14212e; --fg: #fff; --font: Jost, 'Century Gothic', 'Segoe UI', sans-serif; --title: 500 3.4rem Jost, 'Century Gothic', sans-serif; --round: 3.3rem; --focus: #fff;
+  --accent: #ffc3a4; --accent-ink: #14212e; --toast: #fff; --toast-ink: #14212e; --panel: #1b2c3c; --panel-ink: #fff; --panel-soft: #c3cdd7; --panel-round: 4rem;
+  --field: #2b3d4e; --option: #2b3d4e; --field-ink: #fff; --field-round: 2rem; --second: #3a4d60; --second-ink: #fff; --danger: #a3363b; --danger-ink: #fff;
+  --bad: #ffc1b8; --good: #a9ecc6; --sky: url(landscape/sunset.jpg);
+  &[data-time=dawn] { --sky: url(landscape/dawn.jpg); } &[data-time=day] { --sky: url(landscape/day.jpg); } &[data-time=night] { --sky: url(landscape/night.jpg); }
+
+  /* above the sill, the window's height rules; everything below (sill and options) is always 34rem tall */
+  body { --glass: calc(100vh - 34rem); }
+  .sky { position: absolute; left: 0; right: 0; top: 0; height: var(--glass); overflow: hidden; }
+  .sky::before { content: ''; position: absolute; inset: 0 0 -34rem; background: var(--wallpaper, var(--sky)) center/cover; }
+  /* the top of the glass is darker: the clock is readable on any background */
+  .sky::after { content: ''; position: absolute; inset: 0 0 auto; height: 47rem; background: linear-gradient(90deg, #14212e70, #14212e6b 27%, #14212e00 66%);
+                  mask-image: linear-gradient(180deg, #000 58%, transparent); }
+  &.has-wallpaper .sky::after { background: linear-gradient(90deg, #14212ecc, #14212eb0 27%, #14212e00 66%); }
+  .frame { position: absolute; left: 0; right: 0; top: 0; height: var(--glass); border: 2rem solid var(--bg); border-bottom: 0; box-shadow: inset 0 0 0 1px #ffffff29; }
+  .frame::before, .frame::after { content: ''; position: absolute; top: 0; bottom: 0; width: .9rem; background: var(--bg); box-shadow: 1px 0 0 #ffffff38; }
+  .frame::before { left: 32.9%; } .frame::after { left: 66.7%; }
+  .sill { position: absolute; left: 0; right: 0; bottom: 28rem; height: 6.2rem; overflow: hidden; background: var(--bg); }
+  .sill::before { content: ''; position: absolute; inset: -11.8rem -4rem auto; height: 37.8rem; background: var(--wallpaper, var(--sky)) center/100% 100%; transform: scaleY(-1); filter: blur(.7rem) brightness(.74); }
+  .sill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #14212e1a, #14212e6b); }
+  .wall { position: absolute; left: 0; right: 0; bottom: 0; height: 28rem; background: var(--bg); box-shadow: inset 0 .2rem 0 #ffffff4d; }
+
+  /* blind: comes down while the app opens */
+  .blind { position: absolute; left: 2rem; right: 2rem; top: 2rem; height: calc(var(--glass) - 1.8rem); display: grid; place-content: center; text-align: center; color: #14212e;
+              background: #e9e6e1 repeating-linear-gradient(180deg, #14212e0d 0 1px, transparent 1px .6rem); box-shadow: 0 1.8rem 3rem #0006;
+              transform: translateY(-104%); visibility: hidden; transition: transform .85s cubic-bezier(.45,.05,.2,1), visibility 0s .85s; }
+  .blind::after { content: ''; position: absolute; inset: auto 0 0; height: 1.6rem; background: #c8c2ba; }
+  .blind b { font-size: 9.2rem; font-weight: 300; line-height: 1.1; } .blind span { margin-top: 1.2rem; font-size: 3rem; }
+  &[data-phase=opening] .blind { transform: none; visibility: visible; transition: transform .85s cubic-bezier(.45,.05,.2,1); }
+  .frame { border-top-color: transparent; } .frame-top { position: absolute; left: 0; right: 0; top: 0; height: 2rem; background: var(--bg); }
+
+  header { position: absolute; left: 9.2rem; top: 5.8rem; right: 7.2rem; }
+  #brand { display: flex; align-items: center; gap: 1.6rem; font-size: 3.4rem; font-weight: 500; max-width: 90rem; } #brand svg { width: 5.2rem; height: 5.2rem; }
+  #day { margin-top: 2.2rem; font-size: 3.2rem; font-weight: 400; } #day::first-letter { text-transform: uppercase; }
+  #clock { margin: -1rem 0 0 -.6rem; font-size: 15.6rem; line-height: 1; font-weight: 300; }
+  #brand, #day, #clock { transition: color .4s .2s; } &[data-phase=opening] :is(#brand, #day, #clock) { color: #14212e; }
+  .top-right { position: absolute; right: 0; top: 0; display: flex; gap: 1.6rem; }
+  .pill { width: 6.8rem; height: 6.8rem; border-radius: 50%; background: #14212e9e; transition: background .15s, color .15s; }
+  .pill:hover { background: #14212e; } .pill:focus { background: #fff; color: var(--bg); }
+
+  #shelf { position: absolute; left: 0; right: 0; bottom: 17rem; height: 38rem; padding: 0 9.2rem 13.6rem; display: flex; align-items: flex-end; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
+  #shelf .row { display: flex; align-items: flex-end; gap: 1.8rem; padding-right: 1.8rem; }
+  #shelf .tile { width: 15rem; height: 15rem; flex: none; pointer-events: auto; transition: width .32s cubic-bezier(.2,.9,.25,1), height .32s cubic-bezier(.2,.9,.25,1); }
+  #shelf .face { position: absolute; inset: 0; border-radius: 3.4rem; box-shadow: 0 1.4rem 2.6rem #0000004d; transition: box-shadow .2s; }
+  #shelf .tile::before { content: ''; position: absolute; inset: 100% 4% auto; height: 2.6rem; background: linear-gradient(180deg, var(--face), transparent); opacity: .42; filter: blur(.3rem); }
+  #shelf svg, #shelf img { width: 54%; height: 54%; }
+  #shelf .name { position: absolute; left: 50%; top: calc(100% + 4.8rem); max-width: 15.6rem; transform: translateX(-50%); font-weight: 400; color: #b9c4cf; }
+  #shelf small { display: none; position: absolute; left: 50%; top: calc(100% + 9.8rem); transform: translateX(-50%); white-space: nowrap; font-size: 2.2rem; font-weight: 400; color: #c3cdd7; }
+  #shelf .current { width: 20rem; height: 20rem;
+    .face { border-radius: 4.4rem; } .name { font-size: 3.6rem; font-weight: 500; color: #fff; top: calc(100% + 4.2rem); max-width: 42rem; } small { display: block; } }
+  #shelf .tile:focus .face { box-shadow: 0 0 0 .5rem var(--bg), 0 0 0 1.1rem #fff, 0 2.6rem 5rem #00000073; }
+  /* a long name shows in full when chosen: the ones next to it make room */
+  #shelf .tile:has(+ .long.current) .name, #shelf .long.current + .tile .name { visibility: hidden; }
+
+  #options { position: absolute; left: 7rem; right: 7rem; bottom: 5.6rem; display: flex; justify-content: space-between; }
+  #options .row { display: flex; gap: .4rem; }
+  #options .tile { height: 6.6rem; padding: 0 2.2rem; border-radius: 3.3rem; font-weight: 400; transition: background .15s, color .15s; }
+  #options svg, #options small { display: none; } #options .tile:hover { background: #ffffff24; } #options .tile:focus { background: #fff; color: var(--bg); }
+  #appsNote { left: 9.2rem; bottom: 54rem; max-width: 110rem; background: #14212ed9; }
+
+  .abar { background: var(--bg); box-shadow: 0 .2rem 0 #ffffff2e, 0 2rem 4rem #00000073; }
+  .deck.on { background: var(--bg); box-shadow: 0 -.2rem 0 #ffffff2e, 0 -2rem 4rem #00000073; }
+  :is(.abar, .deck) button, .abar label { border-radius: 3rem; background: #ffffff1a; transition: background .15s; } .abar .icon, .deck .keys button { border-radius: 50%; }
+  :is(.abar, .deck) button:hover { background: #fff3; } .abar .on { background: var(--accent); } .abar [data-k=kill] { background: #a3363b; } .abar [data-k=kill]:hover { background: #bf454b; }
+  .deck:not(.on) button { background: var(--bg); box-shadow: 0 .6rem 2rem #0007; } .deck:not(.on) button:hover { background: #2b3d4e; }
+  .deck .play { background: var(--accent); color: var(--accent-ink); } .deck .play:hover { background: #fff; }
+  #seek::-webkit-slider-runnable-track { height: .8rem; background: linear-gradient(90deg, var(--accent) var(--v), #6d7a87 var(--v)); }
+  #seek::-webkit-slider-thumb { appearance: none; width: 2.8rem; height: 2.8rem; margin-top: -1rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 .5rem var(--bg); }
+  #boost::-webkit-slider-runnable-track { height: .6rem; border-radius: .3rem; background: linear-gradient(90deg, var(--accent) var(--v), #ffffff47 var(--v)); }
+  #boost::-webkit-slider-thumb { appearance: none; width: 3rem; height: 3rem; margin-top: -1.2rem; border-radius: 50%; background: var(--accent); }
+  /* the casting column is the wall next to the window */
+  #onair { background: var(--bg); box-shadow: inset 1px 0 0 #ffffff2e; } #onair [name=hide] { border-radius: 50%; background: #ffffff1a; }
+  #chat { box-shadow: inset 0 1px 0 #ffffff2e; }
+  &:not([data-phase=watching]) #over { right: 7.2rem; bottom: 56rem; } /* the chat on the menu: in the sky, over the last apps */
+}

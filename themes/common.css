@@ -1,0 +1,156 @@
+/* What the three themes share. 1rem = 10 px on a 1920×1080 screen: everything grows and shrinks with the window, or with what the casting
+   column leaves of it (--w).
+   Colors and fonts come from each theme (window.css, curtain.css, dial.css), in html[data-theme]. */
+@font-face { font-family: Jost; src: url(fonts/jost.woff2) format('woff2'); font-weight: 300 600; }
+@font-face { font-family: Shrikhand; src: url(fonts/shrikhand.woff2) format('woff2'); }
+@font-face { font-family: 'Familjen Grotesk'; src: url(fonts/familjen.woff2) format('woff2'); font-weight: 400 700; }
+@font-face { font-family: Saira; src: url(fonts/saira.woff2) format('woff2'); font-weight: 400 700; font-stretch: 75% 125%; }
+
+html { --side: 0px; --w: calc(100vw - var(--side)); font-size: min(var(--w) / 192, 100vh / 108); }
+html:has(#onair:not([hidden])) { --side: clamp(280px, 19vw, 400px); }
+* { box-sizing: border-box; }
+body { position: relative; margin: 0; width: var(--w); height: 100vh; overflow: clip; background: var(--bg); color: var(--fg); font: 500 2.6rem/1.25 var(--font); }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; }
+:focus { outline: none; }
+svg { display: block; width: 2.8rem; height: 2.8rem; flex: none; }
+.stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html:not([data-theme=window]) .only-window, html:not([data-theme=curtain]) .only-curtain, html:not([data-theme=dial]) .only-dial,
+html[data-theme=window] .not-window { display: none !important; }
+
+/* each official app's colors: tile (face, logo), the light it casts on the curtain, and the dial's screen; themes.js takes the rest of the
+   apps' colors from their icons */
+[data-app=play] { --face: #fff; --light: #dcecff; --light-ink: #17264a; --screen: #f3f6f4; --screen-ink: #14302f; }
+[data-app=downloader] { --face: #2f6fed; --logo: #fff; --light: #8db4ff; --light-ink: #0a1d49; --screen: #2f6fed; --screen-ink: #fff; }
+[data-app=youtube] { --face: #fff; --logo: #f00; --light: #ffd6c8; --light-ink: #5c0a18; --light-logo: #f50000; --screen: #f3f6f4; --screen-ink: #14302f; --screen-logo: #f00; }
+[data-app=music] { --face: #e3001b; --logo: #fff; --light: #f2353f; --light-ink: #2c0208; --light-logo: #fff; --screen: #d9001b; --screen-ink: #fff; }
+[data-app=spotify] { --face: #1ed760; --logo: #0c2414; --light: #1ed760; --light-ink: #06240f; --screen: #1ed760; --screen-ink: #06240f; }
+[data-app=twitch] { --face: #9146ff; --logo: #fff; --light: #a970ff; --light-ink: #1f0b40; --light-logo: #fff; --screen: #7a35e8; --screen-ink: #fff; }
+[data-app=kick] { --face: #0b0e0f; --logo: #53fc18; --light: #53fc18; --light-ink: #0b1a05; --screen: #0b0e0f; --screen-ink: #fff; --screen-logo: #53fc18; }
+
+html { overflow: hidden; }
+#title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#clock { font-variant-numeric: tabular-nums; }
+.pill { display: grid; place-items: center; }
+.tile { position: relative; }
+.tile .face { display: grid; place-items: center; background: var(--face); color: var(--logo); }
+.face img, .art img { object-fit: contain; }
+.tile .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#appsNote { position: absolute; margin: 0; padding: 1.2rem 2.4rem; border-radius: 2.4rem; white-space: pre-wrap; overflow-wrap: anywhere; z-index: 3; }
+#appsNote:empty { display: none; }
+
+#toast { position: absolute; top: 3rem; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 90rem; padding: 1.6rem 3rem; border-radius: var(--round);
+         background: var(--toast); color: var(--toast-ink); box-shadow: 0 1.2rem 3rem #0007; opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center; }
+#toast.show { opacity: 1; }
+html[data-phase=watching] #toast { top: auto; bottom: calc(var(--deck) + 3rem); max-width: 72rem; padding: 1.2rem 2.4rem; font-size: 2rem; } /* smaller: the movie is underneath */
+
+/* ---- Panels ---- */
+.modal { position: fixed; inset: 0; z-index: 10; background: #0009; display: none; align-items: center; justify-content: center; font-size: 2.4rem; }
+.modal.open { display: flex; }
+.modal form { background: var(--panel); color: var(--panel-ink); padding: 4.4rem; border-radius: var(--panel-round); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; width: 68rem; max-width: 94vw;
+              max-height: 92vh; overflow-y: auto; scrollbar-width: thin; box-shadow: 0 3rem 8rem #0008; }
+.modal form.wide { width: 112rem; }
+.modal h3 { margin: 0; font: var(--title); font-size: 4rem; line-height: 1.2; overflow-wrap: anywhere; }
+.modal label, fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; color: var(--panel-soft); } /* a long option does not widen the panel */
+.modal p, .modal small { margin: 0; line-height: 1.45; overflow-wrap: anywhere; } .modal small { color: var(--panel-soft); font-size: 2.1rem; }
+.modal input, .modal select { padding: 1.3rem 1.8rem; border: 0; border-radius: var(--field-round); background: var(--field); color: var(--field-ink); }
+.modal select option { background: var(--option); color: var(--field-ink); }
+.modal input[type=color] { height: 6.4rem; padding: .8rem; width: 100%; }
+.modal input[type=file] { font-size: 2.1rem; }
+::file-selector-button { font: inherit; border: 0; margin-right: 1.6rem; padding: .8rem 1.8rem; border-radius: var(--round); background: var(--second); color: var(--second-ink); }
+::placeholder { color: inherit; opacity: .72; }
+.modal button { padding: 1.4rem 2.4rem; border-radius: var(--round); background: var(--accent); color: var(--accent-ink); }
+.modal button.second, .dl-row .acts .del { background: var(--second); color: var(--second-ink); }
+.modal button.danger { background: var(--danger); color: var(--danger-ink); }
+.modal .focusable:focus, #onair .focusable:focus { box-shadow: 0 0 0 .4rem var(--panel), 0 0 0 .9rem var(--focus); }
+.modal a { color: inherit; }
+:is(.modal, #onair) .check { display: flex; align-items: center; gap: .67em; color: inherit; } :is(.modal, #onair) .check input { flex: none; width: 1.25em; height: 1.25em; margin-left: 0; accent-color: var(--accent); }
+.list { display: grid; gap: 1.4rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; } .pair > * { min-width: 0; align-content: start; }
+fieldset { border: 0; margin: 0; padding: 0; grid-template-columns: repeat(3, 1fr); gap: 2rem; } legend { padding: 0; margin-bottom: .8rem; }
+.modal .themes { gap: 1.2rem; text-align: center; cursor: pointer; }
+.themes input { position: absolute; opacity: 0; pointer-events: none; }
+.themes img { display: block; width: 100%; border-radius: 1.4rem; }
+.themes:has(:checked) { color: var(--panel-ink); font-weight: 600; } .themes:has(:checked) img { box-shadow: 0 0 0 .4rem var(--panel), 0 0 0 .9rem var(--focus); }
+.themes :focus-visible ~ span { text-decoration: underline; text-underline-offset: .6rem; text-decoration-thickness: .3rem; }
+.dl-row { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: center; padding: 2rem 2.4rem; background: var(--field); color: var(--field-ink); border-radius: var(--field-round); }
+.dl-row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .st { font-size: 2.1rem; grid-column: 1; } .dl-row .st.err { color: var(--bad); } .dl-row .st.ok { color: var(--good); }
+.dl-row .acts { grid-column: 2; grid-row: 1 / span 3; display: flex; gap: 1.2rem; }
+[data-action=update] .name::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .45em; vertical-align: .1em; border-radius: 50%; background: var(--accent); } /* it isn't always there: the dot makes it stand out */
+
+.bar { grid-column: 1; height: 1rem; background: #7776; border-radius: .5rem; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.bar.busy i { width: 35% !important; animation: slide 1.2s infinite ease-in-out; }
+@keyframes slide { from { margin-left: -35%; } to { margin-left: 100%; } }
+#setup button:disabled { display: none; } /* already working: there is nothing to press */
+
+/* ---- Full-screen Android ---- */
+html { --deck: 11.2rem; } /* how tall the strip at the bottom is */
+#android { position: absolute; inset: 0; z-index: 5; background: #000; user-select: none; animation: arrive .2s; }
+@keyframes arrive { from { opacity: 0; } }
+#android:not(.awake) #screen { cursor: none; }
+#screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+/* A party's chat on the picture (overlay.css): when the column is closed, or if the host wants it there too. The box to write in comes and goes with
+   the strip at the bottom, and sits right above it. On the menu it is always there, wherever each theme has room */
+#over { --u: 1rem; position: absolute; inset: 0; z-index: 7; margin: auto; width: 192rem; height: 108rem; padding: 0 0 calc(var(--deck) + 1.4rem) 3rem; }
+html:not([data-phase=watching]) #over { inset: auto; margin: 0; width: 19em; height: 32rem; padding: 0; ol { flex: 1; min-height: 0; } form { max-width: 100%; } li, form { background: #0b1219; opacity: 1; } }
+html:has(#chat[hidden]) #over, html:has(#onair:not([hidden])) #over:not(.on), html:not([data-phase=watching]):has(#onair:not([hidden])) #over { display: none; }
+#android.awake:not(.aside) ~ #over li { opacity: 1; }
+html[data-phase=watching] :is(#android:not(.awake), #android.aside) ~ #over form:not(:focus-within) { opacity: 0; transform: translateY(.5em); visibility: hidden; transition-delay: 0s, 0s, 0s, .2s; }
+/* the bar floats over the picture and hides by itself; it comes back when the mouse touches the top edge (.reveal) */
+.abar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 11.2rem; padding: 0 3.2rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center; gap: 2.4rem; font-size: 2.5rem; transform: translateY(-24rem); visibility: hidden; transition: transform .25s, visibility 0s .25s; }
+.abar.show { transform: none; visibility: visible; transition: transform .25s; }
+#android .reveal { position: absolute; top: 0; left: 0; right: 0; height: 8px; z-index: 1; }
+.abar > div { display: flex; align-items: center; gap: 1rem; }
+:is(.abar, .deck) button, .abar label { height: 6rem; padding: 0 2.2rem 0 1.8rem; display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+.abar .icon { width: 6rem; padding: 0; justify-content: center; }
+.abar .dpad { display: flex; overflow: hidden; border-radius: var(--round); } .abar .dpad.dpad button { width: 5.4rem; padding: 0; justify-content: center; border-radius: 0; }
+.abar .dpad.dpad [data-k=ok] { width: 7.2rem; }
+#appName { font: var(--title); font-size: 3.4rem; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abar .on, html .pill.pill.on { background: var(--accent); color: var(--accent-ink); }
+#boost { appearance: none; background: none; margin: 0; width: 17rem; height: 4.4rem; padding: 0; cursor: pointer; }
+#boostDb { width: 8.4rem; font-variant-numeric: tabular-nums; }
+
+/* the strip at the bottom: Back and what is playing, with its timeline along the top edge. With nothing playing, only Back, floating */
+.deck { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: var(--deck); padding: 0 3.2rem; display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 2.4rem; font-size: 2.5rem; transition: opacity .15s, transform .15s; }
+#android:not(.awake) .deck, .aside .deck.on { opacity: 0; transform: translateY(3rem); visibility: hidden; transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.deck > div { display: flex; align-items: center; gap: 1.6rem; min-width: 0; }
+.deck .keys { gap: 1rem; } .deck .keys button { width: 6.4rem; height: 6.4rem; padding: 0; justify-content: center; }
+.deck .keys svg { width: 3.6rem; height: 3.6rem; } .deck .keys .ten { width: 4.4rem; height: 4.4rem; } .deck .keys .play { width: 8.4rem; height: 8.4rem; margin: 0 .8rem; } .deck .play svg { width: 4.4rem; height: 4.4rem; }
+.ten text { font: 700 7.6px var(--font); fill: currentColor; stroke: none; }
+.deck:not(.exact) .ten, .exact .ten + svg, .paused .stop, .deck:not(.paused) .go { display: none; }
+#minute { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.deck #playing { display: block; justify-self: end; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#seek { position: absolute; left: 0; top: -2.4rem; width: 100%; height: 4.8rem; margin: 0; appearance: none; background: none; cursor: pointer; } #seek:disabled { cursor: default; }
+.deck:not(.on) { pointer-events: none; } .deck:not(.on) button { pointer-events: auto; } .deck:not(.on) :is(#seek, #minute, .keys, #playing) { display: none; }
+
+/* ---- Casting: a column next to the picture, like a theater mode: the link and, at a party, the chat. In em, not rem: when the rest shrinks to
+   make room for it, its text stays the same size ---- */
+#onair { position: fixed; top: 0; right: 0; bottom: 0; width: var(--side); z-index: 8; display: flex; flex-direction: column; gap: .8em; overflow-y: auto; scrollbar-width: thin;
+         background: var(--panel); color: var(--panel-ink); font-size: clamp(13px, .85vw, 18px); line-height: 1.4; }
+#onair > :not(#chat) { margin: 0 5.5%; }
+.onair-head { display: flex; align-items: start; gap: .6em; padding-top: 1.2em; }
+.onair-head b { flex: 1; min-width: 0; font: var(--title); font-size: 1.4em; line-height: 1.2; }
+.onair-head small { display: block; margin-top: .3em; font: 500 .64em/1.4 var(--font); color: var(--panel-soft); overflow-wrap: anywhere; }
+#onairInfo { color: var(--panel-soft); font-size: .9em; }
+#share { display: flex; align-items: center; gap: .6em; padding: .35em .35em .35em 1em; border-radius: 1.5em; background: var(--field); color: var(--field-ink); }
+#onairLink { flex: 1; min-width: 0; font: 600 .85em/1.35 Consolas, monospace; overflow-wrap: anywhere; user-select: text; }
+#onair .acts { display: flex; flex-wrap: wrap; gap: .6em; }
+#onair button { min-height: 2.3em; padding: .2em 1.1em; border-radius: var(--round); background: var(--second); color: var(--second-ink); }
+#onair .danger { background: var(--danger); color: var(--danger-ink); }
+#share button { flex: none; display: grid; align-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 600; } #share button span { grid-area: 1 / 1; }
+#share:not(.copied) span + span, .copied span:has(+ span) { visibility: hidden; }
+#onair [name=hide] { width: 2.3em; padding: 0; display: grid; place-items: center; } #onair .stroke { width: 1.3em; height: 1.3em; }
+#onPicture { font-size: .9em; }
+#chat { flex: 1; min-height: 12em; display: flex; flex-direction: column; }
+#chatList { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 1em 1.2em; overflow-y: auto; display: grid; gap: .7em; align-content: start; overflow-wrap: anywhere; scrollbar-width: thin; font-weight: 400; }
+#chatList b { font-weight: 600; } #chatList .sys { color: var(--panel-soft); font-size: .88em; }
+#chat form { flex: none; margin: 1em; background: var(--field); color: var(--field-ink); } #chat form:focus-within { box-shadow: 0 0 0 .15em var(--focus); }
+#onair .say input:focus { box-shadow: none; } #onair .say button { min-height: 0; padding: 0 .8em; background: var(--accent); color: var(--accent-ink); }
+:is(.abar, .deck) :focus-visible { box-shadow: 0 0 0 .4rem var(--focus); }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

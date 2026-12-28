@@ -1,0 +1,66 @@
+{
+  "name": "noctive-tv",
+  "version": "1.0.0",
+  "description": "A smart TV on your PC: Android TV in a window, with Play Store and casting to other devices",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "diagnose": "node scripts/diagnose-apps.js",
+    "dist": "electron-builder --win"
+  },
+  "author": "teeboners",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^44.9.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.teeboners.noctivetv",
+    "productName": "Noctive TV",
+    "artifactName": "Noctive-TV-Setup.${ext}",
+    "files": [
+      "*.js",
+      "!*.test.js",
+      "index.html",
+      "room.html",
+      "tv.html",
+      "themes/**",
+      "!themes/*.test.js",
+      "locales/**",
+      "android/scrcpy-server*",
+      "android/no-keyboard.apk"
+    ],
+    "asarUnpack": [
+      "android/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "electronLanguages": [
+      "en-US",
+      "es",
+      "fr",
+      "pt-BR"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "displayLanguageSelector": true,
+      "installerLanguages": [
+        "en_US",
+        "es_ES",
+        "fr_FR",
+        "pt_BR"
+      ]
+    },
+    "publish": null
+  }
+}

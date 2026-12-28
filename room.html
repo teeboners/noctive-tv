@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Noctive TV watch party</title>
+<link rel="stylesheet" href="themes/overlay.css">
+<style>
+  :root { --accent: #ffc3a4; --accent-ink: #14212e; --bg: #14212e; --fg: #f3f1ee; --muted: #b9c4cf; --tile: #22364a; --line: #34495e; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 'Segoe UI', system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; border-radius: 10px; padding: 10px 16px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button.second { background: var(--tile); color: var(--fg); }
+  button:disabled { opacity: .6; cursor: wait; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #45607a; background: #0e1822; }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; color: var(--accent); }
+
+  #join { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+  #join form { width: min(380px, 100%); background: var(--tile); padding: 28px; border-radius: 16px; display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+  .err { margin: 0; color: #ff8a8a; min-height: 1.45em; }
+
+  #room { height: 100%; height: 100dvh; display: grid; grid-template: auto 1fr / 1fr 340px; grid-template-columns: 1fr min(340px, 38vw); }
+  #room.alone { grid-template-columns: 1fr; }
+  #bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  #bar button { white-space: nowrap; }
+  #delay { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #stage { position: relative; min-height: 0; background: #000; }
+  #idle { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 24px; display: grid; gap: 8px; align-content: center;
+          background: #0b131b; color: var(--muted); text-align: center; }
+  #idle b { color: var(--fg); font-size: 20px; font-weight: 600; }
+  video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+  /* the chat on the picture (overlay.css), above the player's own buttons. --u is measured wherever the browser can */
+  #over { --u: .4vw; position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; width: 100%; height: 100%; padding: 0 0 72px 12px; padding: 0 0 max(72px, calc(12 * var(--u))) calc(3 * var(--u));
+          border: 0; background: none; }
+  #over:not(.on) { display: none; }
+  #stage:not(.awake) #over form:not(:focus-within) { opacity: 0; transform: translateY(.5em); visibility: hidden; transition-delay: 0s, 0s, 0s, .2s; }
+  #stage.awake #over li { opacity: 1; }
+  #stage:fullscreen:not(.awake) { cursor: none; }
+  @media (pointer: coarse) { #over input { font-size: 16px; } } /* an iPhone zooms in on anything smaller */
+  @supports (width: 1cqh) {
+    #stage { container-type: size; }
+    #over { --u: min(100cqw / 192, 100cqh / 108); width: calc(192 * var(--u)); height: calc(108 * var(--u)); }
+    #over:popover-open { --u: min(100vw / 192, 100vh / 108); }
+  }
+  #notice { position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0 auto; max-width: 520px; padding: 12px 16px;
+            border-radius: 12px; background: #000d; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; text-align: center; }
+  #chat { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; border-left: 1px solid var(--line); }
+  #people { margin: 0; padding: 10px 14px 0; color: var(--muted); font-size: 14px; }
+  #option { display: flex; align-items: center; gap: 8px; padding: 8px 14px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  #option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  #msgs { list-style: none; margin: 0; padding: 12px 14px; overflow-y: auto; display: grid; gap: 8px; align-content: start; overflow-wrap: anywhere; }
+  #msgs .sys { color: var(--muted); font-size: 14px; }
+  #send { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  @media (orientation: portrait) {
+    #room { grid-template: auto auto 1fr / 1fr; }
+    #bar { padding: 8px 12px; }
+    #full, #hide { display: none; } /* the chat already goes below the picture */
+    #stage { height: 56.25vw; }
+    #chat { border-left: 0; }
+  }
+  @media (max-width: 900px) { #bar { font-size: 14px; } #bar h1 { display: none; } #delay { margin: 0 auto 0 0; white-space: normal; } #bar button { padding: 9px 12px; } }
+</style>
+</head>
+<body>
+<main id="join">
+  <form>
+    <h1>Noctive TV watch party</h1>
+    <label>Your name <input name="nickname" maxlength="24" autocomplete="nickname" required></label>
+    <label id="password-box" hidden>Password <input name="password" type="password" maxlength="64" autocomplete="off"></label>
+    <p class="err" role="alert"></p>
+    <button>Join</button>
+  </form>
+</main>
+<div id="room" hidden>
+  <header id="bar">
+    <h1>Noctive TV watch party</h1>
+    <span id="delay"></span>
+    <button id="resync" class="second" title="Reload the picture and catch up with the host">Resync</button>
+    <button id="full" class="second" title="The picture and the chat, on the whole screen">Full screen</button>
+    <button id="hide" class="second" aria-controls="chat" aria-expanded="true"></button>
+  </header>
+  <section id="stage">
+    <video id="v" playsinline controls></video>
+    <p id="idle" hidden><b>Nothing is open on the host’s TV right now</b><span>The picture shows up here by itself as soon as they open an app.</span></p>
+    <div id="over">
+      <ol aria-hidden="true"></ol>
+      <form class="say"><input name="text" maxlength="500" placeholder="Type a message…" autocomplete="off" enterkeyhint="send" aria-label="Message"><button tabindex="-1">Send<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button></form>
+    </div>
+    <p id="notice" hidden></p>
+  </section>
+  <aside id="chat">
+    <p id="people"></p>
+    <label id="option"><input type="checkbox"> <span>Show the chat on the picture too</span></label>
+    <ol id="msgs" aria-live="polite"></ol>
+    <form id="send"><input name="text" maxlength="500" placeholder="Type a message…" autocomplete="off" aria-label="Message"><button>Send</button></form>
+  </aside>
+</div>
+<script src="i18n.js"></script>
+<script src="player.js"></script>
+<script src="overlay.js"></script>
+<script>
+  translatePage();
+  const $ = (s) => document.querySelector(s);
+  const joinForm = $('#join form'), v = $('#v'), msgs = $('#msgs');
+
+  function notice(text, button) {
+    const box = $('#notice');
+    box.hidden = !text;
+    box.textContent = text;
+    if (button) box.append(Object.assign(document.createElement('button'), { type: 'button', textContent: button.label, onclick: button.run }));
+  }
+
+  // ---- Joining ----
+  const joinError = (text) => { joinForm.querySelector('.err').textContent = text; };
+  async function load() {
+    // before asking the TV: over the internet the answer takes a while, and it would erase what they are already typing
+    try { joinForm.nickname.value = localStorage.getItem('name') || ''; } catch { /* nothing is stored here: they type it */ }
+    joinForm.nickname.focus();
+    try {
+      const info = await api('/info');
+      if (info.me) return enter(); // reloaded the page: they already had a spot
+      $('#password-box').hidden = !info.password;
+      joinForm.password.required = info.password;
+      if (info.people >= info.max) joinError(t('This party is full right now.'));
+    } catch (error) { joinError(error.message); }
+  }
+  joinForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = joinForm.querySelector('button');
+    button.disabled = true;
+    try {
+      const { name } = await api('/join', { name: joinForm.nickname.value, password: joinForm.password.value });
+      try { localStorage.setItem('name', name); } catch { /* not saved: next time they type it again */ }
+      enter();
+    } catch (error) { joinError(error.message); } finally { button.disabled = false; }
+  });
+  function enter() {
+    $('#join').hidden = true;
+    $('#room').hidden = false;
+    follow();
+    measureClock();
+    startVideo();
+  }
+
+  // ---- Chat ----
+  let closed = false, unread = 0;
+  // asks for what is new since the last answer: messages, who is in, and when this picture started. The PC answers once there is something
+  async function follow() {
+    for (let seen = 0, failed = 0; !closed;) {
+      try {
+        const news = await api('/chat?after=' + seen, null, 40000);
+        if (news.closed) return end(t('The host ended the party.'));
+        people(news.people, news.max);
+        news.messages.forEach((message) => { addMessage(message); showOver(!seen); }); // what was said before they came in is old
+        if (news.start) gotStart(news.start);
+        $('#idle').hidden = !news.idle;
+        seen = news.now;
+        failed = 0;
+      } catch (error) {
+        if (error.status === 404) return end(t('The host ended the party.'));
+        // a brief cut fixes itself; without a spot in the party, or after half a minute, it won't
+        if (error.status === 401 || ++failed > 15) return end(t('Lost the connection to the party.'), true);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+  }
+  function end(text, retry) {
+    closed = true;
+    stopVideo();
+    $('#idle').hidden = true;
+    notice(text, retry && { label: t('Try again'), run: () => location.reload() });
+  }
+  function addMessage({ from, text, params, host, system }) {
+    const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
+    const li = document.createElement('li');
+    if (system) { li.className = 'sys'; li.textContent = t(text, params); } else {
+      const who = Object.assign(document.createElement('b'), { textContent: host ? t(from) : from });
+      li.append(who, ' ', text);
+      dress(li, who.textContent);
+    }
+    msgs.append(li);
+    if (atBottom) msgs.scrollTop = msgs.scrollHeight;
+    if (!system && $('#chat').hidden && !$('#option input').checked) { unread++; showHide(); }
+  }
+  function people(list, max) { $('#people').textContent = `${t('{count} of {max}', { count: list.length, max })}: ${list.join(', ')}`; }
+  for (const form of [$('#send'), $('#over form')]) form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = form.text.value.trim();
+    if (!text) return;
+    try { await api('/chat', { text }); form.text.value = ''; } catch (error) { addMessage({ system: true, text: error.message }); showOver(); }
+  });
+
+  // ---- The chat on the picture ----
+  const stage = $('#stage'), over = $('#over'), box = $('#over input'), showOver = chatOnPicture(over, $('#option input'), msgs);
+  // the box to write in comes when the mouse moves over the picture, or with a tap, and leaves when it stays still
+  let restTimer;
+  function wake() {
+    stage.classList.add('awake');
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => stage.classList.remove('awake'), 4000);
+  }
+  $('#option').addEventListener('change', wake); // they see right away what it looks like
+  let ready; // the box was already there when they pressed: the tap that brings it up isn't to write in it
+  stage.addEventListener('pointerdown', () => { ready = stage.classList.contains('awake'); wake(); });
+  // when something appears or goes away under a still mouse, the browser says that it moved
+  stage.addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) wake(); });
+  // The player's own full screen covers the whole page, and nothing else can be clicked. The chat goes on top of it, where the browser can do that
+  // (not on an iPhone), and a click on the box moves on to a full screen of the two together; there, the player's button is to leave
+  document.addEventListener('fullscreenchange', () => {
+    const covered = document.fullscreenElement === v;
+    v.controls = true;
+    over.popover = covered ? 'manual' : null;
+    if (covered && stage.matches(':fullscreen')) document.exitFullscreen().then(() => document.exitFullscreen());
+    else if (covered && over.showPopover) over.showPopover();
+  });
+  const onBox = (e) => {
+    const r = box.form.getBoundingClientRect();
+    return document.fullscreenElement === v && Boolean(over.showPopover) && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+  };
+  // Firefox keeps to itself the clicks on a video with controls: over the box, they go away
+  v.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && v.controls === onBox(e)) v.controls = !v.controls; });
+  v.addEventListener('pointerup', (e) => { if (ready && onBox(e)) document.exitFullscreen().then(() => stage.requestFullscreen()).then(() => box.focus()); });
+  v.addEventListener('click', (e) => { if (onBox(e)) e.preventDefault(); }); // otherwise it would pause the video
+
+  // ---- More room for the picture ----
+  function showHide() { $('#hide').textContent = $('#chat').hidden ? t('Show chat') + (unread ? ` (${unread})` : '') : t('Hide chat'); }
+  showHide();
+  $('#hide').addEventListener('click', () => {
+    const hide = $('#chat').hidden = !$('#chat').hidden;
+    $('#room').classList.toggle('alone', hide);
+    $('#hide').setAttribute('aria-expanded', String(!hide));
+    unread = 0;
+    showHide();
+    msgs.scrollTop = msgs.scrollHeight;
+  });
+  // with the chat hidden, just the picture and what goes on top of it. An iPhone only has the player's own
+  $('#full').hidden = !document.fullscreenEnabled;
+  $('#full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : ($('#chat').hidden ? stage : document.documentElement).requestFullscreen()));
+
+  // ---- Keeping up with the host's picture ----
+  // The host's time minus the time here, from the fastest of 5 requests: the error ends up being half of what the network takes. Until
+  // that is measured, the delay is not worked out: this device's clock may be minutes away from the host's.
+  let clockOffset = 0, clockReady = false, start = null, nonce = '';
+  async function measureClock() {
+    let best = Infinity;
+    for (let i = 0; i < 5; i++) {
+      const sent = performance.now();
+      const { now: theirs } = await api('/time').catch(() => ({}));
+      const now = performance.now(), rtt = now - sent;
+      if (theirs && rtt < best) { best = rtt; clockOffset = theirs + rtt / 2 - (performance.timeOrigin + now); clockReady = true; }
+    }
+  }
+  const hostNow = () => performance.timeOrigin + performance.now() + clockOffset;
+  // this picture's recording started at the host's time t (n tells the current picture from an earlier one)
+  function gotStart({ t, n }) { if (n === nonce) start = t; }
+
+  let retryTimer;
+  // if the picture cuts out (the network got stuck, the host restarted Android), a new one is requested, up to date
+  const player = livePlayer(v, 0.6, () => { if (!closed) retryTimer = setTimeout(startVideo, 2000); });
+  function startVideo() {
+    clearTimeout(retryTimer);
+    reloaded = Date.now();
+    nonce = Math.random().toString(36).slice(2);
+    start = null;
+    play(player.start(`${base}/tv/${nonce}`));
+  }
+  function stopVideo() { clearTimeout(retryTimer); player.stop(); }
+  async function play(started) {
+    try { await started; } catch (error) {
+      if (error.name === 'AbortError') return; // another picture replaced it while it was starting
+      if (error.name !== 'NotAllowedError') return notice(`${error.message} ${t('The chat still works here.')}`);
+      // when coming back to the page without a click, the browser only allows it to start muted
+      v.muted = true;
+      v.play().catch(() => {});
+      notice(t('Your browser started with the sound off.'), { label: t('Turn on sound'), run() { v.muted = false; notice(''); } });
+    }
+  }
+  // ms behind what the host sees; null while that is unknown
+  const behindHost = () => (player.exact() && start && clockReady ? hostNow() - start - v.currentTime * 1000 : null);
+  // If what is missing to get to live has already arrived, it jumps. If it is still on its way (the network got stuck), jumping is not
+  // enough: it asks for a new picture, up to date. Direct has nothing stored, so it reconnects.
+  let reloaded = 0, aligned = 0;
+  function catchUp() {
+    const lag = behindHost();
+    if (player.direct() || v.readyState < 3 || (lag !== null && lag - player.ahead() * 1000 > 2000)) return startVideo();
+    player.resync();
+    if (v.paused) play(v.play());
+  }
+  $('#resync').addEventListener('click', () => { if (!closed) { measureClock(); catchUp(); } });
+
+  // The player keeps up by itself with what arrives. If what arrives is already far behind, it asks for a new picture, but not before this
+  // one has had 15 s to catch up: on a connection that can't keep up, it would do no good.
+  const ms = (n) => (n < 1000 ? `${Math.max(0, Math.round(n))} ms` : `${(n / 1000).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1 })} s`);
+  setInterval(() => {
+    const delay = $('#delay'), lag = behindHost(), fps = player.fps();
+    const live = (text) => { delay.textContent = fps === null ? text : `${fps} FPS · ${text}`; };
+    if (!player.on()) delay.textContent = '';
+    else if (v.paused) delay.textContent = t('Paused');
+    else if (v.readyState < 3) delay.textContent = t('Loading the picture…');
+    else if (player.direct()) live(t('Live, straight from the host'));
+    else if (lag === null) live(player.exact() ? t('Measuring the delay…') : t('About 5 s behind the host'));
+    else {
+      live(t('{time} behind the host', { time: ms(lag) }));
+      // Everyone at the same distance from the host, so they all see the same thing at once: the cushion plus the 0.9 s the picture takes to
+      // arrive. Anyone further behind (because their browser started slowly, or after a network failure) falls into place in one go.
+      const extra = lag - 900 - 1000 * player.health().cushion;
+      if (lag > 4000 && Date.now() - reloaded > 15000) catchUp();
+      else if (extra > 100 && extra < player.ahead() * 1000 - 200 && Date.now() - aligned > 5000) { aligned = Date.now(); v.currentTime += extra / 1000; }
+    }
+  }, 250);
+
+  // how the picture is doing here: the PC writes it in its log (Diagnostics), to know what happened if it looks bad or doesn't show
+  setInterval(() => { if (player.on() && !document.hidden) api('/health', player.health()).catch(() => {}); }, 15000);
+
+  load();
+</script>
+</body>
+</html>

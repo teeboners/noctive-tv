@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctive TV: turn your PC into a smart TV</title>
+<meta name="description" content="A free, open source app that runs Android TV 16 on Windows 10 and 11, with the Play Store, casting, and watch parties for up to 10 friends.">
+<meta name="theme-color" content="#15181b">
+<link rel="canonical" href="https://teeboners.github.io/noctive-tv/">
+<link rel="alternate" hreflang="en" href="https://teeboners.github.io/noctive-tv/">
+<link rel="alternate" hreflang="es" href="https://teeboners.github.io/noctive-tv/es/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Noctive TV: turn your PC into a smart TV">
+<meta property="og:description" content="A free, open source app with the Play Store, casting, and watch parties for up to 10 friends.">
+<meta property="og:url" content="https://teeboners.github.io/noctive-tv/">
+<meta property="og:image" content="https://teeboners.github.io/noctive-tv/img/share-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/special-gothic-expanded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/special-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="#main"><img src="icon.svg" width="30" height="30" alt="">Noctive TV</a>
+  <nav aria-label="Sections">
+    <a href="#try">Try it</a>
+    <a href="#party">With friends</a>
+    <a href="#install">Install</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="lang" href="es/" hreflang="es" lang="es">Español</a>
+  <a class="get" href="https://github.com/teeboners/noctive-tv/releases/latest/download/Noctive-TV-Setup.exe">Download</a>
+</header>
+
+<main id="main">
+<section class="home">
+  <div class="stage">
+    <div class="front">
+      <div class="scene" role="img" aria-label="A desk by a big window, with snowy mountains outside. The PC’s monitor shows the Noctive TV menu, with the same window, the same mountains, and the Play Store, YouTube, Spotify, Twitch, and Kick on the sill. Around it there are books, a plant, a lamp, and a bowl of popcorn."><div class="photo"><i class="view"></i><i class="room"></i></div></div>
+      <div class="say">
+        <h1>Turn your PC<br>into a smart TV</h1>
+        <p class="lead">Noctive TV runs Android TV 16 on Windows, with the Play Store, your apps, and movie nights with up to 10 friends. It’s free and open source.</p>
+        <p class="actions">
+          <a class="btn" href="https://github.com/teeboners/noctive-tv/releases/latest/download/Noctive-TV-Setup.exe">Download for Windows</a>
+          <a class="btn steel" id="watch" href="film-en.mp4">Watch the film</a>
+        </p>
+        <p class="fine">For 64-bit Windows 10 and 11. <a href="https://github.com/teeboners/noctive-tv">See the code</a></p>
+      </div>
+      <div class="screen" data-app="app/" data-title="Noctive TV’s menu, working"></div>
+    </div>
+    <div class="try" id="try">
+      <div class="intro">
+        <h2>Try it without installing anything</h2>
+        <p>This is the app’s own menu, running on this page. <span class="keys">Click the screen, move with the arrow keys, and open Llama TV.</span><span class="touch">Tap Llama TV on the monitor to play a movie.</span></p>
+      </div>
+      <fieldset class="themes">
+        <legend>Theme</legend>
+        <label class="window"><input type="radio" name="theme" value="window" checked><span>Picture Window</span></label>
+        <label class="curtain"><input type="radio" name="theme" value="curtain"><span>Curtain</span></label>
+        <label class="dial"><input type="radio" name="theme" value="dial"><span>Dial</span></label>
+      </fieldset>
+      <fieldset class="hours">
+        <legend>Time of day</legend>
+        <label class="dawn"><input type="radio" name="hour" value="dawn"><span>Dawn</span></label>
+        <label class="day"><input type="radio" name="hour" value="day" checked><span>Day</span></label>
+        <label class="sunset"><input type="radio" name="hour" value="sunset"><span>Sunset</span></label>
+        <label class="night"><input type="radio" name="hour" value="night"><span>Night</span></label>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="party" id="party">
+  <div class="night">
+    <i class="sky"></i>
+    <div class="wrap">
+      <h2>One link, and everyone sees the same movie</h2>
+      <p class="lead">Start a party and send the link. Up to 10 friends open it in any browser, type a name, and see what you see, with sound and chat. They don’t install anything or make an account.</p>
+      <button class="btn" id="pause" type="button"><span>Pause for everyone</span><span>Play for everyone</span></button>
+    </div>
+    <div class="building" role="img" aria-label="A brick building at night. In three homes, friends watch the same moment of the same movie: on a projector, on a PC, and on a TV with a cat by the window. A flying saucer lifts a llama. Their messages show up under each window.">
+      <div class="wall">
+        <video class="one" src="movie.mp4" poster="img/movie.webp" muted loop playsinline preload="none"></video>
+        <canvas class="two" width="480" height="270"></canvas>
+        <canvas class="three" width="480" height="270"></canvas>
+        <canvas class="four" width="480" height="270"></canvas>
+        <picture><source media="(max-width: 699px)" srcset="img/building-tall.webp" width="1076" height="1905"><img src="img/building-wide-small.webp" srcset="img/building-wide-small.webp 1600w, img/building-wide.webp 2880w" sizes="100vw" width="2880" height="1716" alt="" loading="lazy"></picture>
+        <p class="one"><b>Maya</b> They took the llama!</p>
+        <p class="two"><b>Leo</b> Told you it was good</p>
+        <p class="three"><b>Nina</b> My cat hasn’t blinked</p>
+        <p class="four"><b>Sam</b> Nobody spoil it</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul>
+      <li><h3>Chat on the picture</h3><p>Messages float over the movie in each person’s color and fade after a few seconds. Each guest decides if they want them there.</p></li>
+      <li><h3>The same moment for everyone</h3><p>Each guest’s page measures how far behind you it is and catches up by itself. Whoever missed something can ask you to go back.</p></li>
+      <li><h3>30 or 60 FPS</h3><p>30 is enough for movies. Pick 60 for sports and games, and each guest can see how many frames they’re getting.</p></li>
+    </ul>
+    <p class="fine">Some apps, usually movie apps with copy protection, don’t let their picture or their sound be shared.</p>
+  </div>
+</section>
+
+<section class="controls" id="controls">
+  <img src="img/desk-en.webp" width="2400" height="1500" alt="A keyboard and a mouse on a walnut desk, by lamplight. On the monitor, a movie with its playback bar." loading="lazy">
+  <div class="wrap">
+    <h2>Everything within reach of your keyboard and mouse</h2>
+    <dl>
+      <div><dt>Boost for quiet movies</dt><dd>When everything is all the way up and you still can’t hear it, add up to 20 dB. That’s about four times as loud, without distortion.</dd></div>
+      <div><dt>Cast to your other screens</dt><dd>Send any app to a Chromecast, a TV with Google Cast, or the browser on an iPad, a phone, or another TV at home.</dd></div>
+      <div><dt>The keys you know</dt><dd>The space bar pauses, your media keys work, and Esc goes back. Move the mouse to skip 10 seconds or drag the timeline.</dd></div>
+      <div><dt>Apps from outside the store</dt><dd>Type a Downloader code, paste a link, or pick an APK from your PC, and it installs by itself.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Three steps and it’s ready</h2>
+    <ol>
+      <li>
+        <h3>Open the installer</h3>
+        <p>Windows will say it doesn’t recognize the publisher, because the app isn’t signed. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+      </li>
+      <li>
+        <h3>Accept Google’s license</h3>
+        <p>The app downloads Android from Google (1.45 GB, just once) and sets it up. If the download gets cut off, it picks up where it left off.</p>
+      </li>
+      <li>
+        <h3>Sign in to the Play Store</h3>
+        <p>Use your Google account and install the apps you want. They show up on the menu, next to the others.</p>
+      </li>
+    </ol>
+    <div class="needs">
+      <div>
+        <h3>What your PC needs</h3>
+        <p>If virtualization is turned off, the app offers to turn it on.</p>
+        <a class="btn steel" href="https://github.com/teeboners/noctive-tv/releases/latest/download/Noctive-TV-Setup.exe">Download for Windows</a>
+      </div>
+      <dl>
+        <div><dt>System</dt><dd>Windows 10 or 11, 64-bit</dd></div>
+        <div><dt>Processor</dt><dd>With virtualization</dd></div>
+        <div><dt>Memory</dt><dd>8 GB</dd></div>
+        <div><dt>Free disk space</dt><dd>16 GB</dd></div>
+        <div><dt>Installer</dt><dd>114 MB</dd></div>
+        <div><dt>Price</dt><dd>Free, GPL 3.0</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="questions" id="questions">
+  <div class="wrap">
+    <h2>Questions before you download</h2>
+    <div>
+      <details name="question"><summary>Is it free?</summary><p>Yes. Noctive TV is open source under the <a href="https://github.com/teeboners/noctive-tv/blob/main/LICENSE">GPL 3.0 license</a>, with no ads, no paid version, and no account to create. You can read the code, change it, and share it.</p></details>
+      <details name="question"><summary>Where do the party links come from?</summary><p>From Cloudflare. It hands out temporary addresses for free, without an account, and each one stops working when your party ends. Cloudflare offers them for testing and doesn’t promise they’ll always be available, so the app can also share straight from your own connection or only on your home network.</p></details>
+      <details name="question"><summary>Why does Windows warn me about the installer?</summary><p>Because it isn’t signed. A signing certificate costs money every year, and Windows shows that warning for new apps that don’t have one. All the code is on GitHub, so you can check it or build the installer yourself.</p></details>
+      <details name="question"><summary>What does it know about me?</summary><p>Noctive TV has no server and no analytics, and your settings stay on your PC. It goes online to download Android from Google, to get the apps you ask for, to open a party, and to ask GitHub if there’s a new version each time it opens. The apps you install follow their own privacy policies.</p></details>
+      <details name="question"><summary>How does it update?</summary><p>When there’s a new version, a “New version” button shows up on the menu. Press it, and the app downloads it, installs it, and opens again on its own. Your apps and settings stay as they are.</p></details>
+      <details name="question"><summary>Are there apps that don’t work?</summary><p>Yes. Apps made only for 32-bit devices don’t install, and movie apps with copy protection usually can’t be cast or shared at a party.</p></details>
+      <details name="question"><summary>How much of my PC does it use?</summary><p>On the PC we test with, a movie takes less than one processor core. You choose how much memory, how many cores, and which graphics card Android gets. On a modest PC, 720p helps the most.</p></details>
+      <details name="question"><summary>Does it work on a Mac or Linux?</summary><p>No, only on 64-bit Windows 10 and 11.</p></details>
+      <details name="question"><summary>Is it made by Google?</summary><p>No, it’s an independent project. Android TV and the Play Store belong to Google, and the app downloads them from Google’s own servers.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="img/view-tall-dawn.webp" width="1440" height="1734"><img src="img/view-wide-dawn.webp" width="2880" height="1468" alt="" loading="lazy"></picture>
+  <h2>Your PC always wanted to be a TV</h2>
+  <a class="btn" href="https://github.com/teeboners/noctive-tv/releases/latest/download/Noctive-TV-Setup.exe">Download for Windows</a>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#main">Noctive TV</a>
+    <ul>
+      <li><a href="https://github.com/teeboners/noctive-tv/blob/main/GUIDE.md">Guide</a></li>
+      <li><a href="https://github.com/teeboners/noctive-tv">Source code</a></li>
+      <li><a href="https://github.com/teeboners/noctive-tv/issues">Report a problem</a></li>
+      <li><a href="https://github.com/teeboners/noctive-tv/blob/main/LICENSE">GPL 3.0 license</a></li>
+      <li><a href="es/" hreflang="es" lang="es">Español</a></li>
+    </ul>
+    <p>Noctive TV is an independent project and isn’t affiliated with Google. Android TV, Google Play, Google Cast, Chromecast, and YouTube are trademarks of Google LLC. Other names and logos belong to their owners. This page doesn’t use cookies or trackers.</p>
+  </div>
+</footer>
+
+<dialog id="film" aria-label="The Noctive TV film">
+  <video src="film-en.mp4" controls playsinline preload="none"></video>
+  <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+</dialog>
+</body>
+</html>

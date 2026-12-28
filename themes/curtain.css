@@ -1,0 +1,68 @@
+/* Curtain: a movie theater curtain that parts wherever the chosen app is. curtain.js draws the fabric and moves the tiles too */
+html[data-theme=curtain] {
+  --bg: #1a050c; --fg: #ffecd6; --font: 'Familjen Grotesk', 'Segoe UI', sans-serif; --title: 400 4.4rem Shrikhand, Georgia, serif; --round: 3.2rem; --focus: #ffecd6;
+  --accent: #ffcb7a; --accent-ink: #2a0710; --toast: #ffecd6; --toast-ink: #2a0710; --panel: #360914; --panel-ink: #ffecd6; --panel-soft: #f0c9a8; --panel-round: 2.4rem;
+  --field: #561528; --option: #561528; --field-ink: #ffecd6; --field-round: 2rem; --second: #6d2034; --second-ink: #ffecd6; --danger: #ffecd6; --danger-ink: #8a0f1e;
+  --bad: #ffc4b0; --good: #c4eeb4; --px: calc(var(--w) / 1920);
+  --cloth: calc(100vh - 13.4rem); /* the curtain reaches down to the stage, however tall the window is */
+
+  .glow { position: absolute; inset: 0 0 auto; height: var(--cloth); background-color: var(--light-now); overflow: hidden; }
+  .glow::before { content: ''; position: absolute; top: 0; left: calc(var(--x) * var(--px) - 70rem); width: 140rem; height: 100%; background: radial-gradient(ellipse 33rem 40rem at 50% 40rem, #ffffff9e, #fff0 100%); }
+  .glow::after { content: ''; position: absolute; inset: auto 0 0; height: 15.4rem; background: linear-gradient(180deg, #1402084d, #1402081a 40%, #1402086b); }
+  #tvset, .glass { display: contents; }
+  #preview { position: absolute; left: calc(var(--x) * var(--px) - 25rem); top: calc(var(--cloth) / 2 - 27.7rem); width: 50rem; height: 61rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem;
+             color: var(--light-ink); opacity: var(--show); }
+  #preview .art { color: var(--light-logo, var(--light-ink)); } #preview .art > * { width: 21.2rem; height: 21.2rem; }
+  #preview b { font: 400 var(--size) Shrikhand, Georgia, serif; line-height: 1.04; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  #preview small { font-size: 3rem; }
+  .stage { position: absolute; left: 0; right: 0; top: var(--cloth); bottom: 0; background: #1f0810; box-shadow: inset 0 .7rem 0 #6d3428, inset 0 .9rem 0 #12030a; transform: translateY(var(--stage, 0)); }
+  #fabric { position: absolute; left: 0; top: 0; width: 100%; height: var(--cloth); pointer-events: none; }
+
+  /* while the app loads, over the closed fabric */
+  .blind { position: absolute; z-index: 1; left: 10%; right: 10%; top: 34rem; text-align: center; text-shadow: 0 .4rem 0 #1402088c; opacity: 0; }
+  .blind b { display: block; font: 400 9.6rem/1.2 Shrikhand, Georgia, serif; } .blind span { font-size: 3.2rem; }
+  &[data-phase=opening] .blind { opacity: 1; transition: opacity .4s .6s; }
+
+  #shelf .tile { position: absolute; left: 0; top: calc(var(--cloth) - 19.8rem); width: 10rem; height: 10rem; }
+  #shelf .face { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 .4rem #ffecd6eb, 0 1.4rem 2.2rem #0a00048c; }
+  #shelf svg, #shelf img { width: 50%; height: 50%; } #shelf .name, #shelf small { display: none; }
+
+  #options { position: absolute; left: 5rem; right: 5rem; bottom: 3.2rem; display: flex; justify-content: space-between; }
+  #options .row { display: flex; gap: .2rem; }
+  #options .tile { height: 6.4rem; padding: 0 2.2rem; border-radius: 3.2rem; transition: background .15s, color .15s; }
+  #options svg, #options small { display: none; } #options .tile:hover { background: #ffecd624; } #options .tile:focus, .pill:focus { background: #ffecd6; color: #2a0710; }
+
+  header { position: absolute; left: 7.2rem; right: 6rem; top: 1.8rem; display: flex; align-items: center; transition: opacity .4s; text-shadow: 0 .3rem 0 #1402088c; }
+  #brand { flex: 1; min-width: 0; font: 400 5.4rem/1.25 Shrikhand, Georgia, serif; } #day { display: none; }
+  #clock { font-size: 4.4rem; font-weight: 600; margin: 0 2.4rem; } .top-right { display: flex; gap: 1rem; }
+  .pill { width: 6.4rem; height: 6.4rem; border-radius: 50%; background: #1a050c9e; }
+  #appsNote { left: 50%; top: 17rem; transform: translateX(-50%); width: max-content; max-width: 110rem; background: #1a050ce6; }
+
+  /* when opening and closing an app, the fabric passes in front of Android's picture */
+  &[data-phase=parting] { #fabric, .stage { z-index: 6; } header { opacity: 0; } #options, #appsNote { visibility: hidden; } }
+
+  #valance { position: absolute; left: 0; top: 0; width: 100%; height: 23rem; pointer-events: none; z-index: -1; }
+  .abar { z-index: 9; padding: 0 4rem; }
+  :is(.abar, .deck) button, .abar label { height: 6.4rem; border-radius: 3.2rem; background: #22060d; transition: background .15s; } .abar .icon { width: 6.4rem; border-radius: 50%; } .deck .keys button { border-radius: 50%; }
+  :is(.abar, .deck) button:hover { background: #4a0f1e; } .abar .on, .abar [data-k=kill] { background: var(--accent); color: var(--accent-ink); } .abar [data-k=kill]:hover { background: #ffecd6; }
+  #appName { font-size: 4.4rem; text-shadow: 0 .3rem 0 #1402088c; } #boostDb { color: var(--accent); font-weight: 700; }
+  #boost::-webkit-slider-runnable-track { height: 1.2rem; border-radius: .6rem; background: linear-gradient(90deg, transparent var(--v), #5b2a24 var(--v)), repeating-linear-gradient(115deg, #ffcb7a 0 .6rem, #b8752f .6rem 1rem); }
+  #boost::-webkit-slider-thumb { appearance: none; width: 3.4rem; height: 3.4rem; margin-top: -1.1rem; border-radius: 50%; background: #ffecd6; box-shadow: 0 0 0 .5rem #22060d; }
+  /* the strip is the edge of the stage, with the timeline as its gold trim */
+  .deck { padding: 0 4rem; } .deck.on { background: linear-gradient(#4a1c1c, #1f0810 5rem); box-shadow: 0 -2.4rem 4rem #0a00048c; } .deck.on button { background: #12030a; } .deck.on button:hover { background: #6d2034; }
+  .deck.on .play { background: var(--accent); color: var(--accent-ink); } .deck.on .play:hover { background: #ffecd6; } .deck #playing { font: 400 3.2rem/1.4 Shrikhand, Georgia, serif; }
+  #seek::-webkit-slider-runnable-track { height: 1.2rem; background: linear-gradient(90deg, transparent var(--v), #5b2a24 var(--v)), repeating-linear-gradient(115deg, #ffcb7a 0 .6rem, #b8752f .6rem 1rem); }
+  #seek::-webkit-slider-thumb { appearance: none; width: 3.2rem; height: 3.2rem; margin-top: -1rem; border-radius: 50%; background: #ffecd6; box-shadow: 0 0 0 .5rem #22060d; }
+  /* the casting column is a cloth of its own, with its gold trim along the picture */
+  #onair { background: repeating-linear-gradient(90deg, #430d1b 0, #360914 1.1em, #430d1b 2.2em); padding-left: .4em; } #onair [name=hide] { border-radius: 50%; background: #22060d; }
+  #onair::before { content: ''; position: absolute; inset: 0 auto 0 0; width: .5em; background: repeating-linear-gradient(0deg, #ffc46b 0 .12em, #8a4a1c .12em .24em); }
+  .onair-head b { font-size: 1.7em; } .onair-head small { font-size: .53em; }
+  /* the chat on the menu: on the fabric, on the side where the curtain isn't open */
+  &:not([data-phase=watching]) #over { left: calc(7.2rem + (100% - 13.2rem - 19em) * max(0, sign(1080 - var(--x)))); bottom: 36rem; }
+}
+/* without WebGL: the same curtain, with gradients */
+.no-gl #fabric, .no-gl #valance { background: linear-gradient(#0000, #0000 calc(100% - 1.2rem), #d9964e 0) 0 0/100% 12.8rem no-repeat, repeating-linear-gradient(90deg, #2a0411 0, #6d1024 2rem, #2a0411 4rem) 0 0/100% 12.8rem no-repeat; }
+.no-gl #fabric::before, .no-gl #fabric::after { display: none; }
+.drape { position: absolute; top: 0; height: var(--cloth); display: none; background: repeating-linear-gradient(90deg, #2a0411 0, #9b1b33 2.6rem, #6d1024 4.4rem, #2a0411 6.4rem); }
+.no-gl[data-theme=curtain] .drape { display: block; } .drape.left { left: 0; width: calc(var(--left) * var(--px)); } .drape.right { right: 0; left: calc(var(--right) * var(--px)); }
+.no-gl[data-phase=parting] .drape { z-index: 6; }
