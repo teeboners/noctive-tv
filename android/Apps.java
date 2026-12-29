@@ -9,13 +9,14 @@ import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.util.Base64;
+import android.util.DisplayMetrics;
 import java.io.ByteArrayOutputStream;
 
 // Lists the apps the user has installed: package, version, name, and PNG icon, separated by tabs.
 // Runs with app_process (like scrcpy), without installing anything. It asks Android rather than the APK because Play Store apps
 // come in pieces and many icons are vector drawings.
 public class Apps {
-    private static final int SIZE = 112; // twice its size on the TV, for displays with scaling
+    private static final int SIZE = 288; // the visible part of an icon at the highest density: the themes show it big, and it can be zoomed
 
     public static void main(String[] args) throws Exception {
         Looper.prepareMainLooper();
@@ -27,9 +28,18 @@ public class Apps {
             ApplicationInfo app = info.applicationInfo;
             if ((app.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
             System.out.println(info.packageName + "\t" + info.versionName + "\t"
-                + pm.getApplicationLabel(app).toString().replaceAll("\\s+", " ") + "\t" + png(pm.getApplicationIcon(app)));
+                + pm.getApplicationLabel(app).toString().replaceAll("\\s+", " ") + "\t" + png(icon(pm, app)));
         }
         System.exit(0);
+    }
+
+    // Android would give the icon for its own density, which is lower
+    private static Drawable icon(PackageManager pm, ApplicationInfo app) {
+        try {
+            return pm.getResourcesForApplication(app).getDrawableForDensity(app.icon, DisplayMetrics.DENSITY_XXXHIGH, null);
+        } catch (Exception e) {
+            return pm.getApplicationIcon(app); // it has none of its own
+        }
     }
 
     private static String png(Drawable icon) {
