@@ -33,9 +33,14 @@ html { overflow: hidden; }
 #title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #clock { font-variant-numeric: tabular-nums; }
 .pill { display: grid; place-items: center; }
+html .pill.pill:has(span) { grid-auto-flow: column; justify-content: center; gap: 1rem; background: var(--accent); color: var(--accent-ink); } /* a new version: the only one with words, so it stands out */
 .tile { position: relative; }
-.tile .face { display: grid; place-items: center; background: var(--face); color: var(--logo); }
-.face img, .art img { object-fit: contain; }
+.tile .face, .art { display: grid; place-items: center; }
+.tile .face, .art:has(img), #amApp .art { overflow: hidden; border-radius: var(--tile); background: var(--face); color: var(--logo); }
+.art > * { width: 100%; height: 100%; }
+/* --crop and --fit come from the icon itself (fitOf, in themes.js), and --zoom from each app's menu */
+:is(.face, .art) img { width: 100%; height: 100%; object-fit: contain; object-view-box: var(--crop); scale: calc(var(--fit, 1) * var(--zoom, 1)); }
+:is(.face, .art) svg { scale: var(--zoom, 1); }
 .tile .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #appsNote { position: absolute; margin: 0; padding: 1.2rem 2.4rem; border-radius: 2.4rem; white-space: pre-wrap; overflow-wrap: anywhere; z-index: 3; }
 #appsNote:empty { display: none; }
@@ -52,9 +57,11 @@ html[data-phase=watching] #toast { top: auto; bottom: calc(var(--deck) + 3rem); 
               max-height: 92vh; overflow-y: auto; scrollbar-width: thin; box-shadow: 0 3rem 8rem #0008; }
 .modal form.wide { width: 112rem; }
 .modal h3 { margin: 0; font: var(--title); font-size: 4rem; line-height: 1.2; overflow-wrap: anywhere; }
+.modal h4 { margin: 0; font-size: 3.2rem; font-weight: 600; line-height: 1.25; }
 .modal label, fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; color: var(--panel-soft); } /* a long option does not widen the panel */
 .modal p, .modal small { margin: 0; line-height: 1.45; overflow-wrap: anywhere; } .modal small { color: var(--panel-soft); font-size: 2.1rem; }
 .modal input, .modal select { padding: 1.3rem 1.8rem; border: 0; border-radius: var(--field-round); background: var(--field); color: var(--field-ink); }
+.modal select { appearance: none; padding-right: 5.4rem; background: conic-gradient(from -46deg at bottom, #0000, currentColor 3deg 89deg, #0000 92deg) right 1.9rem center/1.6rem .8rem no-repeat, var(--field); }
 .modal select option { background: var(--option); color: var(--field-ink); }
 .modal input[type=color] { height: 6.4rem; padding: .8rem; width: 100%; }
 .modal input[type=file] { font-size: 2.1rem; }
@@ -78,7 +85,24 @@ fieldset { border: 0; margin: 0; padding: 0; grid-template-columns: repeat(3, 1f
 .dl-row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dl-row .st { font-size: 2.1rem; grid-column: 1; } .dl-row .st.err { color: var(--bad); } .dl-row .st.ok { color: var(--good); }
 .dl-row .acts { grid-column: 2; grid-row: 1 / span 3; display: flex; gap: 1.2rem; }
-[data-action=update] .name::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .45em; vertical-align: .1em; border-radius: 50%; background: var(--accent); } /* it isn't always there: the dot makes it stand out */
+
+/* Settings: a column on the right that leaves the menu in sight, so each theme shows as soon as it is picked. Its pages take its place */
+.side.open { justify-content: flex-end; background: #0005; } #personalize { background: none; }
+.side form { width: 76rem; height: 100%; max-height: none; align-content: start; padding: 4.6rem 5rem; border-radius: 0; }
+.side:not(.next) form { animation: enter .28s cubic-bezier(.32, .72, 0, 1); }
+@keyframes enter { from { transform: translateX(100%); } }
+.head { display: flex; align-items: center; gap: 2rem; margin-bottom: 1rem; } .head h3 { flex: 1; font-size: 4.4rem; }
+.modal .back { flex: none; width: 6.4rem; height: 6.4rem; padding: 0; display: grid; place-items: center; background: var(--second); color: var(--second-ink); }
+.options { display: grid; border-radius: var(--field-round); overflow: hidden; background: var(--field); }
+.modal .option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem 2.4rem; align-items: center; min-height: 9.8rem; padding: 1.4rem 2.6rem; border-radius: 0; background: none; color: var(--field-ink); font-size: 2.7rem; text-align: left; }
+.option svg { grid-row: 1 / 3; width: 3.6rem; height: 3.6rem; } .option span { align-self: end; } .modal .option small { grid-column: 2; align-self: start; line-height: 1.3; color: inherit; opacity: .78; }
+.option.page::after { content: ''; grid-area: 1 / 3 / 3; width: 1.2rem; height: 1.2rem; border: solid; border-width: .25rem .25rem 0 0; rotate: 45deg; opacity: .6; }
+.option.new span::after { content: ''; display: inline-block; width: .5em; height: .5em; margin-left: .5em; vertical-align: .1em; border-radius: 50%; background: var(--accent); }
+.option:hover { background: color-mix(in srgb, currentColor 9%, transparent); } .modal .option:focus { background: var(--focus); color: var(--panel); box-shadow: none; }
+
+/* each app's menu, with its icon as it looks on its tile */
+#amApp { display: flex; align-items: center; gap: 2.4rem; } #amApp > div { min-width: 0; } #amApp .art { flex: none; width: 13rem; height: 13rem; } #amApp svg { width: 54%; height: 54%; }
+#amZoom span { display: flex; align-items: center; gap: 2rem; } #amZoom output { width: 7.4rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--panel-ink); }
 
 .bar { grid-column: 1; height: 1rem; background: #7776; border-radius: .5rem; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
@@ -111,7 +135,7 @@ html[data-phase=watching] :is(#android:not(.awake), #android.aside) ~ #over form
 .abar .dpad.dpad [data-k=ok] { width: 7.2rem; }
 #appName { font: var(--title); font-size: 3.4rem; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abar .on, html .pill.pill.on { background: var(--accent); color: var(--accent-ink); }
-#boost { appearance: none; background: none; margin: 0; width: 17rem; height: 4.4rem; padding: 0; cursor: pointer; }
+:is(#boost, #zoom) { appearance: none; background: none; margin: 0; width: 17rem; height: 4.4rem; padding: 0; cursor: pointer; } #zoom { flex: 1; }
 #boostDb { width: 8.4rem; font-variant-numeric: tabular-nums; }
 
 /* the strip at the bottom: Back and what is playing, with its timeline along the top edge. With nothing playing, only Back, floating */

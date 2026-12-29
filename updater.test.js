@@ -31,12 +31,12 @@ test('offers the latest release only if it is newer', async (t) => {
   assert.equal(fetch.mock.calls[0].arguments[0], `https://api.github.com/repos/${REPO}/releases/latest`);
 });
 
-test('without internet, or with a release it cannot trust, it stays quiet', async (t) => {
+test('without internet, or with a release it cannot trust, it says it could not find out', async (t) => {
   for (const answer of [new TypeError('fetch failed'), '<html>Sign in to this Wi-Fi</html>', '{"message":"Not Found"}', JSON.stringify({ tag_name: 'v9.0.0', assets: [] }),
     JSON.stringify(release('v9.0.0', { digest: null })), JSON.stringify(release('v9.0.0', { digest: 'md5:00' })), JSON.stringify(release('v9.0.0/../../evil')), JSON.stringify(release('nightly'))]) {
     t.mock.restoreAll();
     answers(t, answer);
-    assert.equal(await findUpdate('1.0.0'), null, String(answer));
+    await assert.rejects(findUpdate('1.0.0'), undefined, String(answer));
   }
 });
 

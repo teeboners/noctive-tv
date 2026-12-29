@@ -37,7 +37,7 @@ function useLanguage(code) {
 }
 try { useLanguage(fs.readFileSync(LANGUAGE_FILE, 'utf8').trim()); } catch { /* not chosen yet */ }
 app.commandLine.appendSwitch('lang', language === 'en' ? 'en-US' : language); // what Chromium writes itself, like the file picker's button
-ipcMain.on('language', (e) => { e.returnValue = { language, texts }; });
+ipcMain.on('language', (e) => { e.returnValue = { language, texts, version: app.getVersion() }; });
 ipcMain.handle('language:set', (_e, code) => {
   useLanguage(code);
   fs.mkdirSync(path.dirname(LANGUAGE_FILE), { recursive: true });

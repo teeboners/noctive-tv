@@ -4,20 +4,20 @@ html[data-theme=dial] {
   --bg: var(--case); --fg: var(--ink); --font: Saira, 'Segoe UI', sans-serif; --title: 700 3.6rem Saira, 'Segoe UI', sans-serif; --round: 1.6rem; --focus: var(--ink);
   --accent: #ff4a2b; --accent-ink: #240600; --toast: #0d2424; --toast-ink: #f6efdc; --panel: var(--case); --panel-ink: var(--ink); --panel-soft: #173c3a; --panel-round: 3.4rem;
   --field: #f6efdc; --option: #f6efdc; --field-ink: #0c2b2b; --field-round: 1.6rem; --second: var(--key); --second-ink: var(--key-ink); --danger: #0d2424; --danger-ink: #ffb3a3;
-  --bad: #a01c0c; --good: #0a5c36;
+  --bad: #a01c0c; --good: #0a5c36; --tile: 20%;
   &[data-time=night] { --case: #0f2b2b; --case-low: #081b1a; --ink: #a9d8cf; --bezel: #061514; --glass: #071615; --wheel: #1f4b49; --key: #1f4b49; --key-ink: #d5efe9; --edge: #081b1a;
     --band-light: #123b39; --panel-soft: #a9d8cf; --danger: #4d150c; --toast: #f6efdc; --toast-ink: #0c2b2b; }
   .blind { display: none; }
   .modal h3, #brand, #appName, .onair-head b { font-stretch: 112%; }
 
   /* screen */
-  #tvset { position: absolute; left: 6.4rem; right: 67.6rem; top: 5.6rem; height: calc(100vh - 52.4rem); border-radius: 7.4rem/6.2rem; background: var(--bezel); box-shadow: inset 0 .3rem 0 #00000059, 0 .3rem 0 #ffffff57; }
+  #tvset { position: absolute; left: 6.4rem; right: 67.6rem; top: 5.6rem; height: calc(100vh - 34rem); border-radius: 7.4rem/6.2rem; background: var(--bezel); box-shadow: inset 0 .3rem 0 #00000059, 0 .3rem 0 #ffffff57; }
   &[data-time=night] #tvset, &[data-time=night] #dial { box-shadow: inset 0 .4rem 0 #00000073, 0 .3rem 0 #ffffff1a; }
   /* the frame is painted on top, with a hole in it: clipping the screen in a curve leaves random lines in Chrome */
   .glass { position: absolute; inset: 2rem 2.2rem; overflow: hidden; background: var(--bezel); }
   .glass::after { content: ''; pointer-events: none; position: absolute; inset: .2rem; border-radius: 6rem/7.4rem; box-shadow: inset 0 0 9rem #0000006b, 0 0 0 8rem var(--bezel); }
   #preview { position: absolute; inset: .2rem; width: calc(100% - .4rem); padding: 0 9.2rem; display: grid; grid-template: 1fr auto auto 1fr / auto minmax(0, 1fr); column-gap: 6.4rem; text-align: left; background: var(--screen, #f6efdc); color: var(--screen-ink, #0c2b2b); }
-  #preview .art { grid-row: 1 / -1; align-self: center; color: var(--screen-logo, inherit); } #preview .art > * { width: 24.8rem; height: 24.8rem; } #preview .stroke { stroke-width: 1.5; }
+  #preview .art { grid-row: 1 / -1; align-self: center; width: 28rem; height: 28rem; color: var(--screen-logo, inherit); } #preview .stroke { stroke-width: 1.5; }
   #preview b { grid-area: 2 / 2; font-size: var(--size); font-weight: 600; font-stretch: 112%; line-height: 1.04; letter-spacing: -.01em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   #preview small { grid-area: 3 / 2; margin-top: 2rem; font-size: 3.2rem; }
   .static { position: absolute; inset: 0; background: url(static.jpg) 0 0/30rem 30rem; opacity: 0; pointer-events: none; }
@@ -26,21 +26,21 @@ html[data-theme=dial] {
   /* panel on the right */
   header { position: absolute; right: 6.4rem; top: 6rem; width: 54.8rem; display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
   #brand { min-width: 0; font-size: 4.4rem; font-weight: 700; line-height: 1.1; } #day { display: none; } #clock { font-size: 5.6rem; font-weight: 500; line-height: 1; }
-  .top-right { position: absolute; right: 0; top: 18.4rem; display: grid; gap: 1.8rem; }
+  .top-right { position: absolute; right: 0; top: 64.8rem; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8rem 2rem; }
   .pill, :is(.abar, .deck) button { background: var(--key); color: var(--key-ink); box-shadow: 0 .6rem 0 var(--edge); transition: transform .1s; }
   .pill:active, :is(.abar, .deck) button:active { transform: translateY(.4rem); }
-  .pill { width: 11.8rem; height: 8.2rem; border-radius: 1.8rem; } .pill svg { width: 4.2rem; height: 4.2rem; } .pill:focus, #knob:focus { outline: .6rem solid var(--ink); outline-offset: .7rem; }
+  .pill { height: 8.2rem; border-radius: 1.8rem; } .pill:has(span) { grid-column: 1 / -1; height: 6.8rem; background: #ffc94d; color: #2b1d00; font-weight: 600; } .pill:has(span) svg { width: 3rem; height: 3rem; } .top-right:has(span):not(:has([hidden])) { top: 56.2rem; } .pill svg { width: 4.2rem; height: 4.2rem; } .pill:focus, #knob:focus { outline: .6rem solid var(--ink); outline-offset: .7rem; }
   .pill.power, .abar [data-k=kill] { background: #ff4a2b; color: #240600; box-shadow: 0 .6rem 0 #a8200a; } .abar .on, .pill.on { background: #ffc94d; color: #2b1d00; }
   #ticks { position: absolute; right: 6.4rem; top: 17rem; width: 54.8rem; height: 44.2rem; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
-  #knob { position: absolute; right: 24rem; top: 23.2rem; width: 32rem; height: 32rem; border-radius: 50%; display: grid; place-items: center; color: #f6efdc; font-size: 6rem; font-weight: 600; font-stretch: 112%; }
+  #knob { position: absolute; right: 17.8rem; top: 23.2rem; width: 32rem; height: 32rem; border-radius: 50%; display: grid; place-items: center; color: #f6efdc; font-size: 6rem; font-weight: 600; font-stretch: 112%; }
   #knob > * { grid-area: 1 / 1; } #knob span:last-child { z-index: 1; }
   .wheel { width: 100%; height: 100%; border-radius: 50%; background: var(--wheel); box-shadow: 0 2.6rem 3.4rem #00000047, inset 0 0 0 .3rem #ffffff1a; transform: rotate(var(--turn)); transition: transform .42s cubic-bezier(.3,1.35,.5,1); }
   .wheel::before { content: ''; position: absolute; inset: 1.4rem; border-radius: 50%; background: radial-gradient(circle, var(--wheel) 11.4rem, #0000 11.5rem), repeating-conic-gradient(#ffffff21 0 2deg, #0000 2deg 6deg); }
   .wheel::after { content: ''; position: absolute; left: calc(50% - .8rem); top: 1rem; width: 1.6rem; height: 5.8rem; border-radius: .8rem; background: #ff4a2b; }
 
   /* dial: the whole menu printed on the glass */
-  #dial { position: absolute; left: 6.4rem; right: 6.4rem; bottom: 5.6rem; height: 36.8rem; border-radius: 3.4rem; overflow: hidden; background: var(--glass); color: #b9d0ca; box-shadow: inset 0 .4rem 0 #00000073, 0 .3rem 0 #ffffff57; }
-  #shelf, #options { display: contents; }
+  #dial { position: absolute; left: 6.4rem; right: 6.4rem; bottom: 5.6rem; height: 18.4rem; border-radius: 3.4rem; overflow: hidden; background: var(--glass); color: #b9d0ca; box-shadow: inset 0 .4rem 0 #00000073, 0 .3rem 0 #ffffff57; }
+  #shelf { display: contents; }
   .band { position: relative; height: 9.2rem; padding: 0 4rem 0 23.6rem; }
   .band h2 { position: absolute; left: 4.4rem; top: 0; margin: 0; font-size: 2.7rem; font-weight: 600; line-height: 9.2rem; color: #9fbdb6; }
   .band::after { content: ''; position: absolute; left: 23.6rem; right: 4rem; bottom: 0; height: 1.2rem; background: repeating-linear-gradient(90deg, #9fbdb6 0 .2rem, #0000 .2rem 2.5267rem); opacity: .55; }
@@ -50,7 +50,7 @@ html[data-theme=dial] {
   .band .name { max-width: 100%; padding: .5rem .9rem; border-radius: .8rem; background: var(--glass); } .band:has(.current) .name { background: var(--band-light); }
   .band .current { color: #fff; font-weight: 700; } .band .tile:focus .name { text-decoration: underline; text-decoration-color: #ff4a2b; text-decoration-thickness: .4rem; text-underline-offset: .8rem; }
   #needle { position: absolute; left: -.3rem; top: 0; width: .6rem; height: 100%; background: #ff4a2b; transform: translateX(var(--needle)); transition: transform .42s cubic-bezier(.3,1.35,.5,1); }
-  #appsNote { left: 12rem; right: 74rem; bottom: 48.4rem; width: fit-content; background: #0d2424f2; color: #f6efdc; font-size: 2.4rem; }
+  #appsNote { left: 12rem; right: 74rem; bottom: 30rem; width: fit-content; background: #0d2424f2; color: #f6efdc; font-size: 2.4rem; }
 
   .abar { height: 13rem; padding: 0 3.6rem .6rem; gap: 2.8rem; background: var(--case); border-radius: 0 0 3.4rem 3.4rem; box-shadow: inset 0 -.6rem 0 var(--case-low), 0 2.2rem 4rem #00000080; }
   .abar > div { gap: 1.4rem; } :is(.abar, .deck) button { height: 6.6rem; border-radius: 1.6rem; } .abar .icon { width: 6.6rem; }
@@ -59,7 +59,7 @@ html[data-theme=dial] {
   .abar label { height: 8.4rem; padding: 0 2.4rem; border-radius: 1.8rem; display: grid; grid-template: auto auto / auto 27rem; gap: 0 2.2rem; align-content: center; line-height: 1.15; background: #0d2424; color: #f6efdc; box-shadow: inset 0 .4rem 0 #00000073; }
   .abar label svg { display: none; } #boostDb { grid-area: 2 / 1; width: auto; color: #ffc94d; font-weight: 700; }
   #boost { grid-area: 1 / 2 / 3 / 3; width: 27rem; height: 5rem; background: repeating-linear-gradient(90deg, #f6efdc 0 .2rem, #0000 .2rem 1.3rem) .4rem 100%/26.2rem 1.6rem no-repeat; }
-  #boost::-webkit-slider-thumb { appearance: none; width: 1rem; height: 4.6rem; border-radius: .5rem; background: #ff4a2b; box-shadow: 0 0 0 .4rem #0d2424; }
+  :is(#boost, #zoom)::-webkit-slider-thumb { appearance: none; width: 1rem; height: 4.6rem; border-radius: .5rem; background: #ff4a2b; box-shadow: 0 0 0 .4rem #0d2424; }
   /* the strip is a cassette deck: the timeline on its glass and the keys side by side */
   --deck: 18.6rem;
   .deck { padding: 0 3.6rem; } .deck.on { grid-template-rows: 6.8rem 1fr; background: var(--case); color: var(--ink); border-radius: 3.4rem 3.4rem 0 0; box-shadow: inset 0 .4rem 0 #ffffff40, 0 -2.2rem 4rem #00000080; }
@@ -68,10 +68,11 @@ html[data-theme=dial] {
   .deck .keys :nth-child(1 of :not([hidden])) { border-radius: 1.6rem 0 0 1.6rem; } .deck .keys :nth-last-child(1 of :not([hidden])) { border-radius: 0 1.6rem 1.6rem 0; }
   #seek { position: static; grid-column: 1 / -1; height: 4.4rem; margin-top: 1.8rem; border-radius: 1.4rem; background: repeating-linear-gradient(90deg, #f6efdc80 0 .2rem, #0000 .2rem 2.4rem) 0 100%/100% 1.4rem no-repeat, linear-gradient(90deg, #1b4644 var(--v), #0d2424 var(--v)); box-shadow: inset 0 .4rem 0 #00000073; }
   #seek::-webkit-slider-thumb { appearance: none; width: 1rem; height: 4.4rem; border-radius: .5rem; background: #ff4a2b; box-shadow: 0 0 0 .4rem #0d2424; }
-  /* the casting column is part of the case, with the chat behind glass */
-  #onair { background: var(--case); box-shadow: inset .4rem 0 0 var(--case-low); } #onair [name=hide] { background: var(--key); color: var(--key-ink); }
+  /* the casting column and Settings are part of the case, with the chat behind glass */
+  #onair, .side form { background: var(--case); box-shadow: inset .4rem 0 0 var(--case-low); }
+  #zoom { height: 4.6rem; border-radius: 1.4rem; background: repeating-linear-gradient(90deg, #f6efdc80 0 .2rem, #0000 .2rem 2.4rem) 0 100%/100% 1.4rem no-repeat, #0d2424; } #zoom:not(:focus) { box-shadow: inset 0 .4rem 0 #00000073; } #onair [name=hide] { background: var(--key); color: var(--key-ink); }
   #chatList { margin: 0 .9em; padding: 1em 1.1em; border-radius: 1em; background: #0d2424; color: #f6efdc; box-shadow: inset 0 .4rem 0 #00000073; }
   #chatList .sys { color: #a9c9c2; }
   /* the chat on the menu: on the set's screen, under the app, which moves up a little */
-  &:not([data-phase=watching]) #over { left: 18rem; bottom: 50.4rem; width: 60rem; height: 18rem; } &:not(:has(#chat[hidden], #onair:not([hidden]))) #preview { padding-bottom: 16rem; }
+  &:not([data-phase=watching]) #over { left: 18rem; bottom: 32rem; width: 60rem; height: 18rem; } &:not(:has(#chat[hidden], #onair:not([hidden]))) #preview { padding-bottom: 16rem; }
 }

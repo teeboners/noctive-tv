@@ -22,7 +22,7 @@
 
   const needsPC = async () => { setTimeout(() => on.Toast(say('This part only works in the app on your PC.', 'Esta parte solo funciona en la app, en tu PC.'))); return null; };
   const known = {
-    language: say('en', 'es'), texts: {}, setupMissing: async () => null, findUpdate: async () => null, startAndroid: async () => {}, restartAndroid: async () => {}, setHardware: async () => {}, boost: async () => {}, listDownloads: async () => [],
+    language: say('en', 'es'), texts: {}, version: '1.1.0', setupMissing: async () => null, findUpdate: async () => null, startAndroid: async () => {}, restartAndroid: async () => {}, setHardware: async () => {}, boost: async () => {}, listDownloads: async () => [],
     apps: async () => [['com.google.android.youtube.tv', 'YouTube'], ['com.google.android.youtube.tvmusic', 'YouTube Music'], ['com.spotify.tv.android', 'Spotify'], ['tv.twitch.android.app', 'Twitch'], ['com.kick.mobile', 'Kick'],
       [MOVIES, say('Llama TV', 'Cine Llama')]].map(([pkg, label]) => ({ pkg, label, img: 'llama.webp', version: '1.0' })),
     savedApps: () => known.apps(),

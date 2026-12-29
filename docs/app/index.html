@@ -25,7 +25,7 @@
 </div></div>
 <div class="stage only-curtain"></div>
 <div class="drape left"></div><div class="drape right"></div>
-<canvas id="fabric" class="only-curtain" width="1920" height="946" aria-hidden="true"></canvas>
+<canvas id="fabric" class="only-curtain" width="1920" height="1020" aria-hidden="true"></canvas>
 <svg id="ticks" class="only-dial" viewBox="0 0 548 442" aria-hidden="true"></svg>
 
 <header>
@@ -33,7 +33,9 @@
   <div id="day"></div>
   <div id="clock"></div>
   <div class="top-right">
+    <button class="pill focusable" data-action="update" hidden><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11M7.500 10l4.500 4.500 4.500-4.500M4.500 20.500h15"/></svg><span>New version</span></button>
     <button class="pill focusable castOn" data-action="cast" title="Cast to another device" aria-label="Cast to another device"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6.5A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14M3 12a7 7 0 0 1 7 7M3 15.500A3.500 3.500 0 0 1 6.500 19M3 19h.01"/></svg></button>
+    <button class="pill focusable" data-action="settings" title="Settings" aria-label="Settings"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 5.4L9.9 2.5A9.7 9.7 0 0 1 14.1 2.5L14.3 5.4A7 7 0 0 1 16.6 6.7L19.1 5.4A9.7 9.7 0 0 1 21.3 9.1L18.9 10.7A7 7 0 0 1 18.9 13.3L21.3 14.9A9.7 9.7 0 0 1 19.1 18.6L16.6 17.3A7 7 0 0 1 14.3 18.6L14.1 21.5A9.7 9.7 0 0 1 9.9 21.5L9.7 18.6A7 7 0 0 1 7.4 17.3L4.9 18.6A9.7 9.7 0 0 1 2.7 14.9L5.1 13.3A7 7 0 0 1 5.1 10.7L2.7 9.1A9.7 9.7 0 0 1 4.9 5.4L7.4 6.7A7 7 0 0 1 9.7 5.4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
     <button class="pill focusable" data-action="fullscreen" title="Full screen (F11)" aria-label="Full screen"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/></svg></button>
     <button class="pill focusable power" data-action="quit" title="Turn off" aria-label="Turn off"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v8M7 6.300a8 8 0 1 0 10 0"/></svg></button>
   </div>
@@ -55,24 +57,6 @@
         </div>
       </div>
       <div class="band"><h2 class="only-dial">My apps</h2><div class="row" id="apps"></div></div>
-    </div>
-    <div id="options">
-      <div class="band"><h2 class="only-dial">Download</h2>
-        <div class="row">
-          <button class="tile focusable" data-action="downloads" data-label="My downloads" title="Progress and files"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h6l2 2.500h9v10h-17z"/></svg><span class="name">My downloads</span><small>Progress and files</small></button>
-          <button class="tile focusable" data-web="https://www.google.com" data-label="Browser" title="Apps you download install themselves"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg><span class="name">Browser</span><small>Apps you download install themselves</small></button>
-          <button class="tile focusable" data-action="apk" data-label="Install from this PC" title=".apk .apkm .xapk .apks"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4 7.700l8 4.300 8-4.300M12 12v8.500"/></svg><span class="name">Install from this PC</span><small>.apk .apkm .xapk .apks</small></button>
-        </div>
-      </div>
-      <div class="band"><h2 class="only-dial">System</h2>
-        <div class="row">
-          <button class="tile focusable" data-action="update" data-label="New version" title="Download and install it" hidden><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11M7.500 10l4.500 4.500 4.500-4.500M4.500 20.500h15"/></svg><span class="name">New version</span><small>Download and install it</small></button>
-          <button class="tile focusable" data-action="hardware" data-label="Performance" title="Memory, cores, and graphics"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5.500 13.500H11L10 21l8-11h-5.500z"/></svg><span class="name">Performance</span><small>Memory, cores, and graphics</small></button>
-          <button class="tile focusable" data-action="refresh" data-label="Refresh apps" title="Look for newly installed apps"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 3v4h-4"/></svg><span class="name">Refresh apps</span><small>Look for newly installed apps</small></button>
-          <button class="tile focusable" data-action="restart" data-label="Restart Android" title="If something gets stuck"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500V8a2 2 0 0 1 2-2h11M15.500 3L18.500 6l-3 3M19 14.500V16a2 2 0 0 1-2 2H6M8.500 21L5.500 18l3-3"/></svg><span class="name">Restart Android</span><small>If something gets stuck</small></button>
-          <button class="tile focusable" data-action="settings" data-label="Personalize" title="Theme, name, color, and language"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg><span class="name">Personalize</span><small>Theme, name, color, and language</small></button>
-        </div>
-      </div>
     </div>
     <div id="needle" class="only-dial"></div>
   </div>
@@ -126,16 +110,35 @@
     <small>If the link is a web page, it opens here, and any app you download there installs itself.</small>
   </form>
 </div>
-<div id="downloads" class="modal">
-  <form class="wide">
-    <h3>My downloads</h3>
+<div id="settings" class="modal side">
+  <form>
+    <div class="head"><h3>Settings</h3><button class="focusable back" type="button" title="Close" aria-label="Close"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="options">
+      <button class="option page focusable" type="button" data-action="personalize"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></svg><span>Personalize</span><small>Theme, name, color, and language</small></button>
+      <button class="option page focusable" type="button" data-action="hardware"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5.500 13.500H11L10 21l8-11h-5.500z"/></svg><span>Performance</span><small>Memory, cores, and graphics</small></button>
+      <button class="option page focusable" type="button" data-action="update"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11M7.500 10l4.500 4.500 4.500-4.500M4.500 20.500h15"/></svg><span>Updates</span><small></small></button>
+    </div>
+    <div class="options">
+      <button class="option page focusable" type="button" data-action="downloads"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h6l2 2.500h9v10h-17z"/></svg><span>My downloads</span><small>Progress and files</small></button>
+      <button class="option focusable" type="button" data-web="https://www.google.com"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></svg><span>Browser</span><small>Apps you download install themselves</small></button>
+      <button class="option focusable" type="button" data-action="apk"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l8 4.200v8.600l-8 4.200-8-4.200V7.700zM4 7.700l8 4.300 8-4.300M12 12v8.500"/></svg><span>Install from this PC</span><small>.apk .apkm .xapk .apks</small></button>
+    </div>
+    <div class="options">
+      <button class="option focusable" type="button" data-action="refresh"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 3v4h-4"/></svg><span>Refresh apps</span><small>Look for newly installed apps</small></button>
+      <button class="option focusable" type="button" data-action="restart"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500V8a2 2 0 0 1 2-2h11M15.500 3L18.500 6l-3 3M19 14.500V16a2 2 0 0 1-2 2H6M8.500 21L5.500 18l3-3"/></svg><span>Restart Android</span><small>If something gets stuck</small></button>
+    </div>
+  </form>
+</div>
+<div id="downloads" class="modal side">
+  <form>
+    <div class="head"><button class="focusable back" type="button" title="Back" aria-label="Back"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg></button><h3>My downloads</h3></div>
     <div id="dlList" class="list"></div>
     <button class="focusable" type="button" name="folder">Open the folder on this PC</button>
   </form>
 </div>
-<div id="settings" class="modal">
-  <form class="wide">
-    <h3>Personalize</h3>
+<div id="personalize" class="modal side">
+  <form>
+    <div class="head"><button class="focusable back" type="button" title="Back" aria-label="Back"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg></button><h3>Personalize</h3></div>
     <fieldset><legend>Theme</legend>
       <label class="themes"><input class="focusable" type="radio" name="theme" value="window"><img src="themes/preview-window.jpg" alt=""><span>Picture Window</span></label>
       <label class="themes"><input class="focusable" type="radio" name="theme" value="curtain"><img src="themes/preview-curtain.jpg" alt=""><span>Curtain</span></label>
@@ -151,9 +154,9 @@
     <button class="focusable" type="submit">Save</button>
   </form>
 </div>
-<div id="hw" class="modal">
+<div id="hw" class="modal side">
   <form>
-    <h3>Performance</h3>
+    <div class="head"><button class="focusable back" type="button" title="Back" aria-label="Back"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg></button><h3>Performance</h3></div>
     <small id="hwPc"></small>
     <label>Memory (RAM) for Android <select class="focusable" name="ram"></select></label>
     <label>Processor cores, at most <select class="focusable" name="cores"></select></label>
@@ -220,20 +223,21 @@
     <button class="focusable" type="submit">Download and set up</button>
   </form>
 </div>
-<div id="update" class="modal">
-  <form class="wide">
-    <h3>Update Noctive TV</h3>
+<div id="update" class="modal side">
+  <form>
+    <div class="head"><button class="focusable back" type="button" title="Back" aria-label="Back"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L4 12l6 6M4.500 12H20"/></svg></button><h3>Updates</h3></div>
+    <h4 id="updateTitle"></h4>
     <p id="updateInfo"></p>
     <div class="bar" hidden><i></i></div>
     <small id="updateState"></small>
-    <button class="focusable" type="submit">Download and install</button>
+    <button class="focusable" type="submit"></button>
   </form>
 </div>
 <div id="toast"></div>
 <div id="appMenu" class="modal">
   <form>
-    <h3 id="amTitle"></h3>
-    <small id="amInfo"></small>
+    <div id="amApp"><span class="art"></span><div><h3 id="amTitle"></h3><small id="amInfo"></small></div></div>
+    <label id="amZoom">Icon zoom <span><input id="zoom" class="focusable" type="range" min="-10" max="10"><output for="zoom"></output></span></label>
     <div id="amButtons" class="list"></div>
   </form>
 </div>
@@ -256,7 +260,7 @@
   document.documentElement.lang = window.tv.language;
   setTexts(window.tv.texts);
   translatePage();
-  const settings = $('#settings'), form = $('#settings form');
+  const personalize = $('#personalize'), form = $('#personalize form');
 
   // each user's preferences; without localStorage, the defaults are used. "prefs" belongs to Mi Smart TV, the former name of this app,
   // which may still be in use on this PC: it is read the first time and never changed
@@ -307,6 +311,8 @@
   const APP_HINT = en('Right-click or press the Menu key for options');
   const installed = new Map(); // package → what is known about that app
   let shownApps = '';
+  // Icon zoom, from half the size to double, with the size it had in the middle. Each app remembers its own
+  const zoomOf = (pkg) => 2 ** (localStorage.getItem(`zoom ${pkg}`) / 10);
   function showApps(list) {
     if (JSON.stringify(list) === shownApps) return;
     shownApps = JSON.stringify(list);
@@ -317,6 +323,7 @@
       const app = installed.get(tile.dataset.pkg);
       tile.querySelector('.missing')?.toggleAttribute('hidden', Boolean(app));
       if (app) list = list.filter((other) => other !== app);
+      theme.zoom(tile, zoomOf(tile.dataset.pkg));
     }
     const focused = document.activeElement?.closest('#apps [data-pkg]')?.dataset.pkg;
     $('#apps').replaceChildren(...list.map(({ pkg, label, img }) => {
@@ -327,6 +334,7 @@
       const icon = make('img', { src: img, alt: '', onload: () => theme.tint(b, icon) }), face = make('span', { className: 'face' });
       face.append(icon);
       b.append(face, make('span', { className: 'name', textContent: label }), make('small', { textContent: t(APP_HINT) }));
+      theme.zoom(b, zoomOf(pkg));
       return b;
     }));
     theme.refresh();
@@ -335,7 +343,7 @@
   async function refreshApps() {
     const list = await window.tv.apps();
     // null: Android is not running, so there is no telling which apps there are (they have not been deleted)
-    if (!list) return note(en('Android isn’t running. Try “Restart Android.”'));
+    if (!list) return note(en('Android isn’t running. Try “Restart Android” in Settings.'));
     showApps(list);
     note(list.length ? '' : en('No apps yet. Get some from Play Store or Downloader, and they’ll show up here.'));
   }
@@ -352,7 +360,7 @@
 
   const actions = {
     dl: () => openModal(dlBox, dlForm.url),
-    downloads: async () => { renderDownloads(await window.tv.listDownloads()); openModal(dlPanel, dlPanel.querySelector('.focusable')); },
+    downloads: async () => { renderDownloads(await window.tv.listDownloads()); openModal(dlPanel, dlPanel.querySelector('.list .focusable, [name=folder]')); },
     apk: async () => { const n = await busy(t('Installing…'), () => window.tv.installApk()); if (n) { toast(t('{name} is installed.', { name: n })); refreshApps(); } },
     fullscreen: () => window.tv.toggleFullscreen(),
     quit: () => { toast(t('Turning off…')); window.tv.quit(); },
@@ -360,20 +368,19 @@
     restart: () => boot(window.tv.restartAndroid),
     hardware: openHardware,
     cast: openCast,
-    update() {
-      $('#updateInfo').textContent = t('Version {version} is out ({size}). Once it’s downloaded, the TV closes and opens again on its own in less than a minute. Your apps and settings stay as they are.', { version: newVersion.version, size: mb(newVersion.size) });
-      openModal($('#update'), $('#update button'));
-    },
-    settings() {
+    update: () => { if (!newVersion) findUpdate(); openModal($('#update'), updateButton); },
+    settings: () => openModal($('#settings'), $('#settings .option')),
+    personalize() {
       form.name.value = prefs.name; form.theme.value = prefs.theme; form.language.value = language();
       showThemeFields();
-      openModal(settings, settings.querySelector(':checked'));
+      openModal(personalize, personalize.querySelector(':checked'));
     },
   };
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('#knob, #preview') ? theme.current() : e.target.closest('.tile, .pill, a'); if (!t) return;
+    const t = e.target.closest('#knob, #preview') ? theme.current() : e.target.closest('.tile, .pill, .option, .back, a'); if (!t) return;
     if (t.matches('a')) e.preventDefault();
+    if (t.matches('.back, .option:not(.page)')) closeModal();
     if (t.dataset.action) actions[t.dataset.action]();
     else if (t.dataset.web) window.tv.openWeb(t.dataset.web);
     else if (t.dataset.pkg) openApp(t);
@@ -405,8 +412,8 @@
   amBox.querySelector('form').addEventListener('submit', (e) => e.preventDefault());
   const APP_MENU = [
     { action: 'open', text: en('Open') },
-    { action: 'cast', text: en('Cast to another device') },
-    { action: 'stop', text: en('Force stop'), done: en('{app} was stopped.') },
+    { action: 'cast', text: en('Cast to another device'), second: true },
+    { action: 'stop', text: en('Force stop'), done: en('{app} was stopped.'), second: true },
     { action: 'clearData', text: en('Clear data'), done: en('The data for {app} was cleared.'), danger: true,
       ask: en('Clear the data for {app}?'), warn: en('You’ll lose its settings and be signed out.'), yes: en('Yes, clear it') },
     { action: 'uninstall', text: en('Uninstall'), done: en('{app} was uninstalled.'), danger: true,
@@ -421,11 +428,28 @@
   function appMenu(tile) {
     const { pkg, label } = tile.dataset, { version } = installed.get(pkg);
     tile.focus(); // when the menu closes, the focus goes back to the app
+    theme.copy(tile, $('#amApp'));
     $('#amTitle').textContent = label;
     $('#amInfo').textContent = `${t('Version {version}', { version })} (${pkg})`;
+    $('#amZoom').hidden = false;
+    zoom.value = localStorage.getItem(`zoom ${pkg}`) ?? 0;
+    showZoom();
+    zoom.oninput = () => {
+      localStorage.setItem(`zoom ${pkg}`, zoom.value);
+      theme.zoom(tile, zoomOf(pkg));
+      showZoom();
+    };
     openModal(amBox, menuButtons(APP_MENU.map((item) => ({ ...item, run: () => (item.ask ? confirmAction(tile, item) : appAction(tile, item)) }))));
   }
+  const zoom = $('#zoom');
+  function showZoom() {
+    const size = 2 ** (zoom.value / 10);
+    $('#amApp').style.setProperty('--zoom', size);
+    zoom.style.setProperty('--v', `${50 + zoom.value * 5}%`);
+    $('#amZoom output').textContent = size.toLocaleString(language(), { style: 'percent' });
+  }
   function confirmAction(tile, item) {
+    $('#amZoom').hidden = true;
     $('#amTitle').textContent = t(item.ask, { app: tile.dataset.label });
     $('#amInfo').textContent = t(item.warn);
     menuButtons([{ text: item.yes, danger: true, run: () => appAction(tile, item) }, { text: en('Cancel'), second: true, run: closeModal }]).focus();
@@ -647,7 +671,7 @@
     setTexts(dictionary);
     translatePage();
     // and what the page wrote afterwards
-    tick(); note(...noted); showWayNote(); showFullscreen(); showCastButtons(); showPeople(); showPlaying();
+    tick(); note(...noted); showWayNote(); showFullscreen(); showCastButtons(); showPeople(); showPlaying(); showUpdate();
     if (castState) renderOnair();
     for (const hint of document.querySelectorAll('#apps small')) hint.textContent = t(APP_HINT);
     dlList.replaceChildren(); // it is drawn again when it opens
@@ -727,7 +751,7 @@
   hwForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const values = Object.fromEntries(['ram', 'cores', 'gpu', 'height'].map((key) => [key, JSON.parse(hwForm[key].value)]));
-    closeModal();
+    closeAll();
     boot(() => window.tv.setHardware(values));
   });
 
@@ -868,7 +892,7 @@
   const gb = (n) => t('{size} GB', { size: (n / 1e9).toLocaleString(language(), { maximumFractionDigits: 2 }) });
   function openSetup({ size, accepted }) {
     $('#setupInfo').textContent = t('Noctive TV runs on Android TV, which belongs to Google. The first time, it’s downloaded from their servers ({size}), and it takes up about 10 GB. You only do this once, and if it gets cut off you can pick up where you left off.', { size: gb(size) });
-    note(en('Android TV hasn’t been downloaded yet. To do it, use “Restart Android.”'));
+    note(en('Android TV hasn’t been downloaded yet. To do it, use “Restart Android” in Settings.'));
     openModal($('#setup'), setupForm.accept);
     if (!accepted) return;
     // the license was already accepted, almost always in the installer: it starts, or goes on, by itself
@@ -897,9 +921,28 @@
     } finally { submit.disabled = false; }
   });
 
-  // A newer version of the TV: asked when it opens, and the menu offers it if there is one
-  let newVersion = null;
-  window.tv.findUpdate().then((update) => { newVersion = update; $('[data-action=update]').hidden = !update; });
+  // New versions: the TV looks for one when it opens, and again when Updates does. If there is one, the menu gets a button for it
+  const updateButton = $('#update [type=submit]'), { version } = window.tv;
+  let newVersion = null, lookedUp = ''; // lookedUp: how the last search ended, "latest" or "failed"
+  function showUpdate() {
+    const row = $('.option[data-action=update]');
+    $('.pill[data-action=update]').hidden = !newVersion;
+    row.classList.toggle('new', Boolean(newVersion));
+    $('#updateTitle').textContent = row.querySelector('small').textContent = newVersion ? t('Version {version} is out', newVersion)
+      : lookedUp === 'latest' ? t('Version {version}, up to date', { version }) : t('Version {version}', { version });
+    $('#updateInfo').textContent = newVersion ? t('It’s a {size} download. Once it’s done, the TV closes and opens again on its own in less than a minute. Your apps and settings stay as they are.', { size: mb(newVersion.size) })
+      : lookedUp === 'latest' ? t('When a new one comes out, a button for it shows up on the menu.')
+      : lookedUp === 'failed' ? t('Couldn’t find out if there’s a newer one. Check your internet connection.') : t('Looking for a newer one…');
+    updateButton.textContent = newVersion ? t('Download and install') : t('Check again');
+    updateButton.classList.toggle('second', !newVersion);
+  }
+  async function findUpdate() {
+    lookedUp = '';
+    showUpdate();
+    try { newVersion = await window.tv.findUpdate(); lookedUp = 'latest'; } catch { lookedUp = 'failed'; }
+    showUpdate();
+  }
+  findUpdate();
   window.tv.onUpdateProgress((part) => {
     $('#update .bar').hidden = false;
     $('#update .bar i').style.width = `${part * 100}%`;
@@ -907,8 +950,8 @@
   });
   $('#update form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const submit = $('#update button');
-    submit.disabled = true;
+    if (!newVersion) return findUpdate();
+    updateButton.disabled = true;
     try {
       await window.tv.downloadUpdate();
       if (!$('#update').classList.contains('open')) return; // it was closed in the meantime: this is no time to close the TV
@@ -917,17 +960,33 @@
     } catch (error) {
       $('#update .bar').hidden = true;
       $('#updateState').textContent = errText(error);
-    } finally { submit.disabled = false; }
+    } finally { updateButton.disabled = false; }
   });
 
-  let opener = null;
-  function openModal(box, first) { opener = document.activeElement; box.classList.add('open'); first.focus(); }
-  function closeModal() {
-    const m = $('.modal.open');
-    m?.classList.remove('open');
-    if (m === settings) { prefs = loadPrefs(); form.wallpaper.value = ''; applyPrefs(); }
-    opener?.focus();
+  const panels = []; // the open ones, each with what had the focus before. Only the last one shows; closing it goes back to the one it came from
+  function openModal(box, first) {
+    if (box.classList.contains('open')) return;
+    const before = panels.at(-1)?.box;
+    before?.classList.remove('open');
+    box.classList.toggle('next', Boolean(before)); // it takes the other one's place, without sliding in again
+    panels.push({ box, from: document.activeElement });
+    box.classList.add('open');
+    (first.disabled ? box.querySelector('.focusable') : first).focus();
   }
+  function closeModal() {
+    const { box, from } = panels.pop() ?? {}, before = panels.at(-1)?.box;
+    box?.classList.remove('open');
+    if (box === personalize) { prefs = loadPrefs(); form.wallpaper.value = ''; applyPrefs(); }
+    before?.classList.add('open', 'next');
+    from?.focus();
+  }
+  const closeAll = () => { while (panels.length) closeModal(); };
+  // pressing outside a panel closes it. Not the first download's, which would go on out of sight
+  document.addEventListener('mousedown', (e) => {
+    if (!e.target.matches('.modal:not(#setup)')) return;
+    e.preventDefault(); // the focus stays where closing leaves it
+    closeAll();
+  });
 
   // remote control: arrows, Enter, Esc
   const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -940,14 +999,14 @@
     e.preventDefault();
     const active = document.activeElement;
     // in the menu, left and right stay in the row (or go on to the casting column), and up and down change rows
-    const rows = document.documentElement.dataset.theme === 'dial' ? '.band' : '#shelf, #options, .top-right', row = !modal && active.closest(rows), side = dir === 'left' || dir === 'right';
+    const rows = document.documentElement.dataset.theme === 'dial' ? '.band' : '#shelf, .top-right', row = !modal && active.closest(rows), side = dir === 'left' || dir === 'right';
     const items = [...(modal ?? document).querySelectorAll(modal ? '.focusable' : 'header .focusable, main .focusable, #onair .focusable')]
       .filter((el) => el.getClientRects().length && (el === active || !row || row.contains(el) === side || onair.contains(el)));
     if (!items.includes(active)) return (modal ? items[0] : theme.current()).focus();
     const rects = items.map((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     let next = items[nextIndex(rects, items.indexOf(active), dir)];
     // going back to the apps lands where you were, without skipping them when coming from above or below
-    if (!side && rows !== '.band' && next !== active && (next.closest('#shelf') || active.closest('.top-right, #options')) && !next.closest('#onair')) next = theme.current();
+    if (!side && rows !== '.band' && next !== active && (next.closest('#shelf') || active.closest('.top-right')) && !next.closest('#onair')) next = theme.current();
     if (modal) { next.focus(); next.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else next.focus({ preventScroll: true });
   });
 

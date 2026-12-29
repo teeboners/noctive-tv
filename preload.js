@@ -5,7 +5,7 @@ const { attachScreen } = require('./screen');
 attachScreen(ipcRenderer, () => document.getElementById('screen'));
 
 contextBridge.exposeInMainWorld('tv', {
-  ...ipcRenderer.sendSync('language'), // { language, texts }: the page is already translated when it first shows
+  ...ipcRenderer.sendSync('language'), // { language, texts, version }: the page is already translated when it first shows
   setLanguage: (code) => ipcRenderer.invoke('language:set', code),
   setupMissing: () => ipcRenderer.invoke('setup:missing'),
   setupInstall: () => ipcRenderer.invoke('setup:install'),
