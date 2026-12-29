@@ -1,7 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { grpcFrame, grpcReader, imageRequest, videoTrack, tune } = require('./screen');
-const { parse } = require('./proto');
+const { grpcFrame, grpcReader, imageRequest, openImage, videoTrack, tune } = require('./screen');
+const { num, bytes, parse } = require('./proto');
+const fs = require('node:fs');
+const http2 = require('node:http2');
+const os = require('node:os');
+const path = require('node:path');
 
 test('hands over only the last notice of each batch and joins the ones that arrive split', () => {
   const got = [];
@@ -17,6 +21,32 @@ test('asks for RGBA with its dimensions and through shared memory, with the path
   const req = parse(imageRequest({ file: 'C:\\Temp\\tv.raw', height: 720 }));
   const transport = parse(req[6]);
   assert.deepEqual([req[1], req[3], req[4], transport[1], transport[2].toString()], [1, 1280, 720, 1, 'file:///C:/Temp/tv.raw']);
+});
+
+test('a still screen shows from its only frame, and the next ones come from the file that takes the place of the first', async (t) => {
+  globalThis.ImageData = class { constructor(data) { this.data = data; } };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-')), size = 16 * 9 * 4;
+  const notice = grpcFrame(bytes(1, Buffer.concat([num(3, 16), num(4, 9)])));
+  let next;
+  // like the emulator: the first frame, in the file it was given; then another one in its place, still empty, for the rest
+  const emulator = http2.createServer().on('stream', (stream) => stream.on('data', (data) => {
+    const file = parse(parse(data.subarray(5))[6])[2].toString().replace('file:///', '');
+    stream.respond({ ':status': 200 });
+    fs.writeFileSync(file, Buffer.alloc(size, 7));
+    fs.unlinkSync(file);
+    fs.writeFileSync(file, Buffer.alloc(size));
+    stream.write(notice);
+    next = () => { fs.writeFileSync(file, Buffer.alloc(size, 9)); stream.write(notice); };
+  }));
+  await new Promise((resolve) => { emulator.listen(0, '127.0.0.1', resolve); });
+  let got;
+  const frame = () => new Promise((resolve) => { got = ({ data }) => resolve([data[0], data[size - 1]]); }), first = frame();
+  const stop = openImage({ port: emulator.address().port, token: '', file: path.join(dir, 'tv'), height: 9 }, (image) => got(image), () => {});
+  t.after(() => { stop(); emulator.close(); delete globalThis.ImageData; fs.rmSync(dir, { recursive: true, force: true }); });
+  assert.deepEqual(await first, [7, 7]);
+  const second = frame();
+  next();
+  assert.deepEqual(await second, [9, 9]);
 });
 
 test('takes every other frame when Android draws 60 per second, or all of them at a party that asks for 60', (t) => {

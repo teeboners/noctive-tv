@@ -42,8 +42,9 @@ function openImage({ port, token, file: base, height }, onFrame, onEnd) {
   const file = `${base}.${turn ^= 1}`, width = height * 16 / 9, size = width * height * 4;
   fs.writeFileSync(file, Buffer.alloc(size));
   let fd = fs.openSync(file, 'r'), id = fs.fstatSync(fd, { bigint: true }).ino;
-  // Around the first frame the emulator deletes the file and creates another with the same name, where it keeps writing: this has to
-  // switch to that one, or the picture freezes.
+  // The first frame lands in this file. Right after it, the emulator puts another one with the same name in its place, still empty, and
+  // keeps writing there: from the second frame on this has to switch to that one, or the picture freezes. Not before, or a still screen,
+  // which only sends one frame, would not show.
   function follow() {
     const now = fs.statSync(file, { bigint: true, throwIfNoEntry: false })?.ino;
     if (!now || now === id) return;
@@ -54,7 +55,7 @@ function openImage({ port, token, file: base, height }, onFrame, onEnd) {
   }
   const client = http2.connect(`http://127.0.0.1:${port}`);
   const pixels = new Uint8ClampedArray(size), image = new ImageData(pixels, width, height);
-  let stopped = false;
+  let stopped = false, first = true;
   const stop = () => {
     if (stopped) return;
     stopped = true;
@@ -72,7 +73,8 @@ function openImage({ port, token, file: base, height }, onFrame, onEnd) {
   stream.on('data', grpcReader((msg) => {
     const { 3: w, 4: h } = parse(parse(msg)[1] ?? Buffer.alloc(0));
     if (stopped || w !== width || h !== height) return; // no dimensions: Android's screen is off
-    try { follow(); } catch { return; } // it was being replaced right then: another frame is on its way
+    try { if (!first) follow(); } catch { return; } // it was being replaced right then: another frame is on its way
+    first = false;
     fs.readSync(fd, pixels, 0, size, 0);
     onFrame(image);
   }));
@@ -321,4 +323,4 @@ function attachScreen(ipc, getCanvas) {
   ipc.on('cast:audio', (_e, pcm) => audio?.push(pcm));
 }
 
-module.exports = { grpcFrame, grpcReader, imageRequest, videoTrack, tune, attachScreen };
+module.exports = { grpcFrame, grpcReader, imageRequest, openImage, videoTrack, tune, attachScreen };
