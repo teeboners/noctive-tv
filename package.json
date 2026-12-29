@@ -1,6 +1,6 @@
 {
   "name": "noctive-tv",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A smart TV on your PC: Android TV in a window, with Play Store and casting to other devices",
   "main": "main.js",
   "scripts": {
