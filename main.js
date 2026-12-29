@@ -709,19 +709,20 @@ function interceptDownloads() {
 }
 
 // any app that finishes downloading to the PC's Downloads folder installs itself on the TV
-const DOWNLOADS = app.getPath('downloads');
 const seen = new Set();
 function watchDownloads() {
-  fs.watch(DOWNLOADS, { recursive: true }, (_ev, name) => {
+  const dir = app.getPath('downloads');
+  const watcher = fs.watch(dir, { recursive: true }, (_ev, name) => {
+    if (!fs.existsSync(dir)) return watcher.close(); // moved or deleted: Windows would report it over and over
     if (!name || !APP_EXT.test(name)) return;
-    const file = path.join(DOWNLOADS, name);
+    const file = path.join(dir, name);
     if (seen.has(file)) return;
     seen.add(file);
     setTimeout(async () => { // gives the file time to finish being written
       if (fs.existsSync(file)) await installAndReport(file);
       seen.delete(file);
     }, 3000);
-  });
+  }).on('error', () => {}); // its drive is gone
 }
 
 function openBrowser(url) {
@@ -791,7 +792,7 @@ app.whenReady().then(() => {
     stopAndroid().finally(() => app.quit());
   });
   win.loadFile('index.html');
-  watchDownloads();
+  try { watchDownloads(); } catch {} // this PC has no Downloads folder: it may have been on a drive that's gone
   interceptDownloads();
   if (fs.existsSync(tunnel.EXE)) tunnel.closeOrphans(); // a link left over from a party, if the TV closed abruptly
 });
