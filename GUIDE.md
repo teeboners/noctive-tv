@@ -107,6 +107,7 @@ When there’s a new version, **New version** shows up on the menu, next to the 
 - **The other device or a guest stutters or sounds bad:** how each one is doing gets written every 15 seconds to `%APPDATA%\noctive-tv\Diagnostics\casting.log`. There, `stalls` is how many times it ran out of video because of the network, and `cushion` is how many seconds it keeps ahead (it grows with every stall).
 - **A guest can’t open the Cloudflare link:** some networks block `trycloudflare.com`. They can try another one, like their phone’s data, or you can start the party again and pick another way to join.
 - **An app closes as soon as it opens:** the TV shows the error and saves it in that same folder.
+- **Something else:** [ask a question](../../discussions/categories/q-a) or [report a problem](../../issues/new/choose).
 
 ## If you had Mi Smart TV
 
