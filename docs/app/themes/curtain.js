@@ -26,7 +26,7 @@ void main(){
     float d = W<1. ? 4000. : (l ? xl-x : x-xr); d = mix(4000., max(d,0.), clamp(W/60.,0.,1.));
     col = fabric(u, comp, y, l?1.:-1., d, 60.);
     col *= mix(.34, 1., smoothstep(110., 330., y)); // shadow of the valance
-    float fx = (fract(x/160.)-.5)*160.; float spot = exp(-fx*fx/5200.)*exp(-(946.-y)/120.) + .35*exp(-(946.-y)/210.);
+    float fx = (fract(x/160.)-.5)*160.; float spot = exp(-fx*fx/5200.)*exp(-(1020.-y)/120.) + .35*exp(-(1020.-y)/210.);
     col += vec3(1.,.58,.30)*spot*(.10+.55*dot(col,vec3(.5)));
     float cen = (x-960.)/1180.; col *= 1.-.55*cen*cen;
     col += (h2(p)-.5)*.030;
@@ -87,7 +87,7 @@ function createCurtain({ fabric, valance, tiles, show, light }) {
 
   function paint() {
     if (draw === undefined) {
-      draw = weave(fabric, 946);
+      draw = weave(fabric, 1020);
       const bar = draw && weave(valance, 230);
       if (!bar) { draw = null; root.classList.add('no-gl'); } else bar({ ONLY: 1 });
     }
@@ -98,7 +98,7 @@ function createCurtain({ fabric, valance, tiles, show, light }) {
     L = L && !reduced.matches ? L.map((c, j) => c + (color[j] - c) * .22) : color;
     draw?.({ ...v, L });
 
-    const opened = Math.min(1, v.W / OPEN), w = v.W * (1 - Math.exp(-(758 / 1040) * 3.2)) / .959, o = 91 * opened;
+    const opened = Math.min(1, v.W / OPEN), w = v.W * (1 - Math.exp(-(832 / 1040) * 3.2)) / .959, o = 91 * opened;
     const left = Math.max(0, v.X - w), right = Math.min(1920, v.X + w);
     list.forEach((tile, j) => {
       const u = place(j, n) - v.O, d = u - v.S;
@@ -141,7 +141,7 @@ function createCurtain({ fabric, valance, tiles, show, light }) {
   }
   function toward(i) {
     const n = tiles().length, O = shift(i, n), S = place(i, n) - O;
-    return { S, O, X: clamp(S, 520, 1400) };
+    return { S, O, X: clamp(S, 560, 1360) };
   }
   // with the fabric closed, the opening can jump without anyone noticing
   const jump = (a) => { Object.assign(v, a, { W: 0 }); Object.assign(goal, a); };
@@ -149,7 +149,6 @@ function createCurtain({ fabric, valance, tiles, show, light }) {
 
   return {
     choose(i) { chosen = i; if (phase === 'menu') move({ ...toward(i), W: OPEN }); },
-    close() { if (phase === 'menu') move({ W: 0, X: goal.S }); },
     still: () => Math.abs(goal.S - v.S) + Math.abs(goal.O - v.O) < 12,
     opening() { clearTimeout(timer); setPhase('opening'); since = performance.now(); move({ W: 0, X: goal.S }); },
     // Android has a picture now: the fabric finishes closing and then opens all the way from the center. ready(): show the picture

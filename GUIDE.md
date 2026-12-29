@@ -4,9 +4,10 @@
 2. The app runs inside the window. The mouse clicks and drags, the wheel scrolls, and you type on your own keyboard (Ctrl+V pastes). **Esc** or **right-click** goes back.
 3. Move the mouse and **Back** and the playback controls come up at the bottom. They hide on their own.
 4. The bar at the top has **Menu** (the app stays open), **Back**, the arrows and **OK**, **Boost**, **Cast**, full screen (F11 works too), and ✕ to close the app. It hides on its own. To bring it back, move the mouse to the top edge.
-5. **Right-click** one of your apps, or press the Menu key, to open it, cast it, force stop it, clear its data, or uninstall it. The last two ask first.
-6. **Personalize** is where you choose the theme (**Picture Window**, **Curtain**, or **Dial**), the language, the TV’s name, and its color. Themes preview as you click them, and the change sticks when you save.
-7. Closing the window, with ⏻ or with the X, turns Android off too.
+5. **Right-click** one of your apps, or press the Menu key, to open it, zoom its icon, cast it, force stop it, clear its data, or uninstall it. The last two ask first.
+6. The gear at the top right opens **Settings**. It has the TV’s look, its performance and its updates, your downloads, a browser, a way to install apps from files on this PC, and the button to restart Android. **Esc** or the arrow goes back.
+7. **Settings > Personalize** is where you choose the theme (**Picture Window**, **Curtain**, or **Dial**), the language, the TV’s name, and its color. Themes preview as you click them, and the change sticks when you save.
+8. Closing the window, with ⏻ or with the X, turns Android off too.
 
 ## Pausing, rewinding, and skipping
 
@@ -88,16 +89,20 @@ The direct link and the one on your network use plain `http`, with no encryption
 
 ## Performance
 
-**Performance** sets how much of the PC Android gets. The recommended values are worked out for each PC. Saving restarts Android and closes any open apps, but nothing gets deleted.
+**Settings > Performance** sets how much of the PC Android gets. The recommended values are worked out for each PC. Saving restarts Android and closes any open apps, but nothing gets deleted.
 
 - **Memory (RAM):** past 4 GB it doesn’t get any faster. More only helps if you keep a lot of apps open, and your PC goes without it while the TV is on.
 - **Processor cores, at most:** it’s a limit, not what it uses. A movie takes less than one, and on a fast PC 2 are enough. The emulator uses 6 at most, even if your PC has more.
 - **Graphics:** an NVIDIA card also decodes the video. “No graphics card” is only for when the picture looks wrong, because it takes four or five times as much processor and saves nothing.
 - **Resolution:** 720p helps the most on a modest PC.
 
+## Updates
+
+When there’s a new version, **New version** shows up on the menu, next to the gear. It takes you to **Settings > Updates**, which always says what version you have and can look for a newer one.
+
 ## If something goes wrong
 
-- **An app is stuck, or Android isn’t responding:** click **Restart Android**. It works even if Android is completely frozen.
+- **An app is stuck, or Android isn’t responding:** open **Settings** and click **Restart Android**. It works even if Android is completely frozen.
 - **It won’t start:** the menu tells you why, and the details are in `%APPDATA%\noctive-tv\Diagnostics\emulator.log`. With a game open that uses anti-cheat software (EA FC, for example), Windows won’t let the virtual TV start. If the TV was already on when you opened the game, it keeps working.
 - **The other device or a guest stutters or sounds bad:** how each one is doing gets written every 15 seconds to `%APPDATA%\noctive-tv\Diagnostics\casting.log`. There, `stalls` is how many times it ran out of video because of the network, and `cushion` is how many seconds it keeps ahead (it grows with every stall).
 - **A guest can’t open the Cloudflare link:** some networks block `trycloudflare.com`. They can try another one, like their phone’s data, or you can start the party again and pick another way to join.
@@ -115,7 +120,7 @@ That was this app’s first name. If the PC already has it, Noctive TV uses the 
 - **Languages:** the English text is the key (`i18n.js`). The page asks the main process for its texts before it first draws. The pages for other devices come in one version per language, chosen by the `Accept-Language` header. Party notices travel in English with their values on the side, so each guest reads them in their own language.
 - **Architectures:** x86_64 and arm64-v8a, the latter through `libndk_translation.so`. There’s no 32-bit ABI. Pages are 4096 bytes.
 - **Always a cold start** (`-no-snapshot`). The emulator’s quick boot saves a picture of Android’s state when it closes. If the PC shut down with the TV open, that picture ended up damaged and the next start froze. Closing it then saved the frozen state, so it kept happening forever.
-- **Picture:** the emulator hands it over uncompressed through shared memory and announces each frame over gRPC, protected by a key and only inside the PC (`screen.js`). Around the first frame it replaces the shared file, and the reader has to follow the new one.
+- **Picture:** the emulator hands it over uncompressed through shared memory and announces each frame over gRPC, protected by a key and only inside the PC (`screen.js`). Right after the first frame it replaces the shared file with an empty one, and the reader has to follow it from the second frame on. A still screen sends only the first.
 - **Mouse, keyboard, and sound when casting:** the scrcpy 4.1 server, included in `android/`. The mouse and the keyboard stay connected for as long as Android is on, so an app answers as soon as it shows. It insists on its exact version, so if you replace it, change `VERSION` in `scrcpy.js` too.
 - **Volume boost:** `booster.js` leaves `android/Volume.java` running on Android (with `app_process`, nothing gets installed). It puts a `LoudnessEnhancer` on the mix of all apps and takes each change through its input. It only starts when it’s used, and if it crashes, the next change or the next app you open brings it back. Measured on a test Android: +15 dB raises the sound exactly 15 dB, and a nearly full-scale tone with +20 dB comes out at -4.7 dBFS, without clipping.
 - **Playback:** `playback.js` leaves `android/Playback.java` running on Android for as long as it’s on (with `app_process`, like the boost). Every 150 ms it looks at which app is in front, whether it’s making any sound, and its media session, and it says so only when something changes. That’s also how the TV knows when an app closed, when Android is asking for a permission, and when an app was installed or removed. To pause, it tries the session first, then the playback key, then OK, and moves on if the app ignores the key or nothing changes in a second. Android offers the keys an app ignores to whatever is playing in the background; the TV stops them there, so pausing a movie doesn’t start the music.

@@ -37,16 +37,15 @@ If Google ever pulls one of them, the TV gets the current version from Google’
 
 - **Official apps.** Play Store, YouTube, YouTube Music, Spotify, Twitch, and Kick are on the menu from the start. The first time, you sign in with a Google account and install them from the Play Store.
 - **Downloader.** Type a code or paste a link, and the app downloads and installs itself.
-- **Your apps.** Everything you install shows up on the menu. Right-click an app to open it, cast it, force stop it, clear its data, or uninstall it.
+- **Your apps.** Everything you install shows up on the menu. Its icon fills the same space as the official ones. Right-click an app to open it, zoom its icon, cast it, force stop it, clear its data, or uninstall it.
 - **Playback controls.** Move the mouse over any app and they come up at the bottom: **Back**, pause, 10 seconds back or forward, previous and next, and a timeline you can drag. Your keyboard’s media keys work too, and so does the space bar.
 - **Casting.** Send any app to a Chromecast, a TV with Google Cast, a Miracast screen, or any browser on your network (iPad, iPhone, Android, PC, another TV). On your network the picture goes straight there, like a video call: less than half a second behind, with the sound in sync. The browser doubles as a remote. You can pause, skip ahead, go full screen, type, and open another app.
 - **Watch parties.** Share a temporary link and people watch what you’re watching, in any browser, with the chat next to the picture or right on top of it. They don’t install anything or need an account. You set how many can join, 30 or 60 FPS, and, if you want, a password. Each guest sees how many frames per second they’re getting. The link can go through your own internet (your public IP), through Cloudflare, or stay on your network.
 - **Volume boost.** For the movie you can barely hear with everything turned all the way up. **Boost**, on the app bar, adds up to 20 dB (about four times as loud) without distortion. Each app remembers its own setting.
-- **Three themes.** Pick one in **Personalize**, where you can also change the TV’s name and color. **Picture Window** looks out on a mountain range that changes with the time of day, or on your own photo. **Curtain** is a theater curtain that opens on the app you’re about to pick. **Dial** is an old TV set with a tuning knob.
+- **Three themes.** Pick one in **Settings > Personalize**, where you can also change the TV’s name and color. **Picture Window** looks out on a mountain range that changes with the time of day, or on your own photo. **Curtain** is a theater curtain that opens on the app you’re about to pick. **Dial** is an old TV set with a tuning knob.
 - **Four languages.** English, Spanish, French, and Brazilian Portuguese. Guests see the watch party in their own browser’s language if it’s one of these, and in English if it isn’t.
-- **Performance.** Decide how much RAM, how many cores, which graphics, and what resolution Android gets.
-- **Restart Android.** For when something gets stuck. It doesn’t delete anything.
-- **Updates.** When there’s a new version, **New version** shows up on the menu. Press it, and the TV downloads it, installs it, and opens again on its own.
+- **Settings.** The gear at the top right has everything else in one place. In **Performance** you decide how much RAM, how many cores, which graphics, and what resolution Android gets. **Restart Android** is for when something gets stuck, and it doesn’t delete anything.
+- **Updates.** When there’s a new version, **New version** shows up on the menu. Press it, and the TV downloads it, installs it, and opens again on its own. **Settings > Updates** says which version you have.
 
 The [guide](GUIDE.md) covers the controls, the known issues, and how to fix them.
 

@@ -30,6 +30,28 @@ function colorsFrom({ h, s }) {
   return { '--face': c(45, 20), '--light': c(85, 74), '--light-ink': c(60, 12), '--screen': c(60, 24), '--screen-ink': '#fff' };
 }
 
+// How an icon (size × size RGBA pixels) fits its tile. Most are a plate with the logo on it: without its margins, the plate takes up the whole
+// tile, and its edge color fills what is left at the corners. A loose logo gets some room around it, like the official ones
+function fitOf(px, size) {
+  const solid = (x, y) => x >= 0 && y >= 0 && x < size && y < size && px[(y * size + x) * 4 + 3] > 127;
+  let left = size, top = size, right = -1, bottom = -1, visible = 0;
+  const edge = [];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (!solid(x, y)) continue;
+    visible++;
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+    if (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)) edge.push((y * size + x) * 4);
+  }
+  if (!visible) return {};
+  const w = right - left + 1, h = bottom - top + 1, full = visible / (w * h), square = Math.min(w, h) / Math.max(w, h) > .85;
+  const color = [0, 1, 2].map((i) => Math.round(edge.reduce((sum, at) => sum + px[at + i], 0) / edge.length));
+  const even = edge.filter((at) => color.every((c, i) => Math.abs(px[at + i] - c) < 40)).length / edge.length > .9;
+  const crop = { '--crop': `inset(${[top, size - 1 - right, size - 1 - bottom, left].map((n) => `${n / size * 100}%`).join(' ')})` };
+  if (!square || full < (even ? .75 : .9)) return { ...crop, '--fit': .62 }; // a disc fills 78% of its square: it passes if its edge is of one color
+  const hex = `#${color.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+  return { ...crop, '--fit': 1, '--face': hex, '--screen': hex, '--screen-ink': inkOn(hex) };
+}
+
 if (typeof document !== 'undefined') {
   const root = document.documentElement, $ = (s) => document.querySelector(s);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,15 +60,19 @@ if (typeof document !== 'undefined') {
 
   // Curtain and Dial show the chosen app big, with a size that lets the longest word fit whole in the curtain's opening
   const fontSize = (name) => Math.min(name.length > 14 ? 7.4 : name.length > 10 ? 8.4 : 11.6, 66 / Math.max(...name.split(/\s+/).map((p) => p.length)));
+  // dresses an element like an app's tile: its colors and its icon
+  function copy(tile, el) {
+    el.setAttribute('style', tile.getAttribute('style') ?? '');
+    for (const n of ['transform', 'opacity', 'pointer-events']) el.style.removeProperty(n);
+    if (tile.dataset.app) el.dataset.app = tile.dataset.app; else delete el.dataset.app;
+    el.querySelector('.art').replaceChildren(tile.querySelector('svg, img').cloneNode(true));
+  }
   function show(tile) {
     if (!tile || tile === shown) return;
     shown = tile;
     const p = $('#preview'), name = tile.dataset.label;
-    p.setAttribute('style', tile.getAttribute('style') ?? '');
-    for (const n of ['transform', 'opacity', 'pointer-events']) p.style.removeProperty(n);
+    copy(tile, p);
     p.style.setProperty('--size', `${fontSize(name)}rem`);
-    if (tile.dataset.app) p.dataset.app = tile.dataset.app; else delete p.dataset.app;
-    p.querySelector('.art').replaceChildren(tile.querySelector('svg, img').cloneNode(true));
     p.querySelector('b').textContent = name;
     showDetail();
   }
@@ -93,6 +119,7 @@ if (typeof document !== 'undefined') {
   }
 
   window.theme = {
+    copy,
     current: () => current,
     use(name) {
       if (root.dataset.theme === name) return;
@@ -101,20 +128,18 @@ if (typeof document !== 'undefined') {
       root.dataset.phase ??= 'menu';
       shown = null;
       if (name === 'curtain') curtain ??= newCurtain();
-      // the options only count as "chosen" on the Dial theme's dial
-      mark(name !== 'dial' && !current?.closest('#shelf') ? first() : current ?? first());
+      mark(current ?? first());
       choose(false);
     },
     focus(el) {
-      const tile = el.closest('main .tile'), d = root.dataset.theme;
+      const tile = el.closest('.tile');
       if (!tile) return;
-      if (d !== 'dial' && !tile.closest('#shelf')) { if (d === 'curtain') curtain.close(); return; }
       mark(tile);
       choose();
     },
     // the mouse chooses as it passes over, but only if it really moved: the tiles also slide by themselves underneath it
     hover(e) {
-      const tile = e.target.closest?.(root.dataset.theme === 'dial' ? 'main .tile' : '#shelf .tile');
+      const tile = e.target.closest?.('.tile');
       if (!tile || !(e.movementX || e.movementY) || document.activeElement === tile || root.dataset.phase !== 'menu') return;
       if (document.activeElement?.matches('input, select') || (root.dataset.theme === 'curtain' && !curtain.still())) return;
       tile.focus({ preventScroll: true });
@@ -128,7 +153,6 @@ if (typeof document !== 'undefined') {
       }
       shown = null;
       choose(false);
-      window.theme.focus(document.activeElement); // while the focus is on the options, the curtain stays closed
     },
     opening(tile) {
       mark(tile);
@@ -138,11 +162,13 @@ if (typeof document !== 'undefined') {
     },
     opened(ready) { if (root.dataset.theme === 'curtain') curtain.open(ready); else { ready(); root.dataset.phase = 'watching'; } },
     menu(ready = () => {}) { if (root.dataset.theme === 'curtain') curtain.back(ready); else { ready(); root.dataset.phase = 'menu'; } showDetail(); },
-    // the colors of an app that is not one of the official ones, taken from its icon
+    zoom(tile, zoom) { for (const el of tile === shown ? [tile, $('#preview')] : [tile]) el.style.setProperty('--zoom', zoom); },
+    // how an app that is not one of the official ones looks, taken from its icon
     tint(tile, img) {
-      const c = Object.assign(document.createElement('canvas'), { width: 24, height: 24 }).getContext('2d', { willReadFrequently: true });
-      c.drawImage(img, 0, 0, 24, 24);
-      for (const [k, v] of Object.entries(colorsFrom(toneOf(c.getImageData(0, 0, 24, 24).data)))) tile.style.setProperty(k, v);
+      const size = 96, c = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true });
+      c.drawImage(img, 0, 0, size, size);
+      const px = c.getImageData(0, 0, size, size).data;
+      for (const [k, v] of Object.entries({ ...colorsFrom(toneOf(px)), ...fitOf(px, size) })) tile.style.setProperty(k, v);
       if (tile === shown || tile === current) { shown = null; choose(false); }
     },
   };
@@ -164,9 +190,9 @@ if (typeof document !== 'undefined') {
   });
   // marks around the knob
   $('#ticks').innerHTML = Array.from({ length: 21 }, (_, k) => {
-    const a = (-150 + k * 15) * Math.PI / 180, p = (r) => `${212 + Math.sin(a) * r} ${222 - Math.cos(a) * r}`;
+    const a = (-150 + k * 15) * Math.PI / 180, p = (r) => `${274 + Math.sin(a) * r} ${222 - Math.cos(a) * r}`;
     return `<path d="M${p(174)}L${p(k % 5 ? 186 : 200)}"/>`;
   }).join('');
 }
 
-if (typeof module !== 'undefined') module.exports = { THEMES, timeOfDay, inkOn, toneOf, colorsFrom };
+if (typeof module !== 'undefined') module.exports = { THEMES, timeOfDay, inkOn, toneOf, colorsFrom, fitOf };

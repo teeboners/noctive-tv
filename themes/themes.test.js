@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { timeOfDay, inkOn, toneOf, colorsFrom } = require('./themes');
+const { timeOfDay, inkOn, toneOf, colorsFrom, fitOf } = require('./themes');
 const { place, shift } = require('./curtain');
 
 test('the view follows the time of day', () => {
@@ -21,6 +21,18 @@ test('an app’s color comes from its icon', () => {
   assert.strictEqual(toneOf(px(255, 255, 255, 255)).s, 0); // white: gray, not red
   assert.strictEqual(toneOf(px(255, 0, 0, 0)).s, 0); // transparent
   assert.match(colorsFrom({ h: 120, s: 1 })['--face'], /^hsl\(120 45% 20%\)$/);
+});
+
+test('an icon with a background fills its whole tile, and a loose logo keeps some room', () => {
+  const size = 24, blue = [0, 128, 255, 255];
+  const icon = (drawn) => fitOf(Uint8ClampedArray.from(Array.from({ length: size * size }, (_, i) => (drawn(i % size, Math.floor(i / size)) ? blue : [0, 0, 0, 0])).flat()), size);
+  const plate = { '--fit': 1, '--face': '#0080ff', '--screen': '#0080ff', '--screen-ink': '#14181d' };
+  assert.deepStrictEqual(icon(() => true), { '--crop': 'inset(0% 0% 0% 0%)', ...plate });
+  assert.deepStrictEqual(icon((x, y) => x > 2 && x < 21 && y > 2 && y < 21), { '--crop': 'inset(12.5% 12.5% 12.5% 12.5%)', ...plate }); // its margins go away
+  assert.strictEqual(icon((x, y) => Math.hypot(x - 11.5, y - 11.5) < 12)['--fit'], 1); // round
+  assert.deepStrictEqual(icon((x, y) => y > 5 && y < 18), { '--crop': 'inset(25% 0% 25% 0%)', '--fit': 0.62 }); // too wide
+  assert.strictEqual(icon((x, y) => Math.abs(x - 11.5) + Math.abs(y - 11.5) < 12)['--fit'], 0.62); // too little of it
+  assert.deepStrictEqual(icon(() => false), {});
 });
 
 test('the curtain’s row always shows the chosen app', () => {

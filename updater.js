@@ -12,16 +12,15 @@ const REPO = 'teeboners/noctive-tv', FILE = 'Noctive-TV-Setup.exe';
 const DIR = path.join(process.env.LOCALAPPDATA, 'NoctiveTV', 'update');
 const installer = ({ sha256 }) => path.join(DIR, sha256, FILE); // under its own hash: a release can be published again with another file
 
-// { version, size, sha256 } of the latest release, or null if this one is up to date
+// { version, size, sha256 } of the latest release, or null if this one is up to date. It fails if it can't find out: there is no internet, or
+// the release has no installer
 async function findUpdate(current) {
-  try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
-    const { tag_name: tag, assets } = await res.json();
-    const { size, digest } = assets.find(({ name }) => name === FILE);
-    const [, version] = tag.match(/^v(\d+\.\d+\.\d+)$/), [, sha256] = digest.match(/^sha256:([\da-f]{64})$/);
-    if (version.localeCompare(current, 'en', { numeric: true }) > 0) return { version, size, sha256 };
-    await fs.promises.rm(DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); // the installer this version came from, which may still be closing
-  } catch { /* no internet, or a release without its installer: it asks again the next time the TV opens */ }
+  const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+  const { tag_name: tag, assets } = await res.json();
+  const { size, digest } = assets.find(({ name }) => name === FILE);
+  const [, version] = tag.match(/^v(\d+\.\d+\.\d+)$/), [, sha256] = digest.match(/^sha256:([\da-f]{64})$/);
+  if (version.localeCompare(current, 'en', { numeric: true }) > 0) return { version, size, sha256 };
+  await fs.promises.rm(DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }).catch(() => {}); // the installer this version came from, which may still be closing
   return null;
 }
 
