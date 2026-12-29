@@ -200,6 +200,19 @@ summary::after { content: ""; width: 1rem; height: 1rem; background: linear-grad
 [open] > summary::after { background-size: 100% 2px, 2px 0; transform: rotate(180deg); }
 details p { max-width: 42rem; padding: 0 2.5rem 1.4rem 0; }
 
+/* the same window at night: a jar for the coins, and a sky for the stars */
+.thanks { --col: calc(56vw - 2.5rem - var(--edge) - max(0px, (100vw - 90rem) / 2)); position: relative; min-height: 56.25vw; background: #0d132c; color: #fff; overflow: clip; }
+.thanks img { position: absolute; inset: auto 0 0; width: 100%; height: auto; min-height: 100%; object-fit: cover; object-position: 50% 100%; }
+.thanks .wrap { position: relative; padding-block: clamp(4rem, 9vw, 11rem) 5rem; }
+.thanks .wrap > * { max-width: var(--col); }
+.thanks .lead { max-width: min(var(--col), 37rem); margin-top: 1.25rem; }
+.thanks .fine { max-width: min(var(--col), 33rem); margin-top: 1.25rem; }
+.thanks .steel { background: rgb(21 24 27 / .5); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .62); }
+.thanks p:not(.actions) { text-shadow: 0 0 .2em rgb(8 12 30 / .8), 0 0 1em rgb(8 12 30 / .9); }
+.star { position: absolute; left: 76.4%; bottom: 43vw; width: 13vw; aspect-ratio: 1; translate: -50% 50%; scale: .5; opacity: .9; transition: scale .5s var(--out), opacity .3s ease;
+  background: radial-gradient(closest-side, #fff 2.5%, rgb(206 224 255 / .7) 5%, rgb(120 164 255 / .24) 17%, transparent 58%), radial-gradient(50% .9% at center, rgb(226 238 255 / .95), transparent), radial-gradient(.9% 50% at center, rgb(226 238 255 / .95), transparent); mix-blend-mode: screen; }
+.thanks:has(.leave:hover) .star, .thanks:has(.leave:focus-visible) .star { scale: 1; opacity: 1; }
+
 /* the view, without the room */
 .close { position: relative; display: grid; justify-items: start; align-content: start; gap: 2.25rem; min-height: max(56vw, 38rem); padding: clamp(5rem, 11vw, 11rem) var(--edge); background: #3c4a63; color: #fff; overflow: clip; }
 .close img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; }
@@ -228,6 +241,9 @@ footer p { grid-column: 1 / -1; max-width: 60rem; color: #b4bec7; font-size: .93
   .lang { margin-left: auto; }
   .try { padding-block: 2.5rem 3rem; }
   .controls dl { width: 100%; }
+  .thanks { --col: 100%; }
+  .thanks .wrap { padding-bottom: calc(56vw + 3.5rem); }
+  .star { left: 83%; bottom: 62vw; width: 34vw; }
 }
 /* phones and other tall screens: the text above, the desk below */
 @media (max-aspect-ratio: 5/4) {
