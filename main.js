@@ -762,7 +762,7 @@ ipcMain.handle('update:install', async () => {
 let closing = false;
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1280, height: 720, minWidth: 960, minHeight: 540, show: false, autoHideMenuBar: true, backgroundColor: '#14212e',
+    width: 1280, height: 720, minWidth: 960, minHeight: 540, show: false, backgroundColor: '#14212e',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       sandbox: false, // the preload reads the picture straight from the emulator's memory (screen.js)
@@ -770,6 +770,7 @@ app.whenReady().then(() => {
       autoplayPolicy: 'no-user-gesture-required',
     },
   });
+  win.removeMenu(); // Electron's own, out of sight: its F11 undid ours, Ctrl+R reloaded the TV, and Ctrl+W turned it off
   // fullscreen in the constructor does not always cover the taskbar on Windows
   win.once('ready-to-show', () => { win.setFullScreen(true); win.show(); });
   // minimized, nobody sees the picture (screen.js). Coming back to full screen fires "enter-full-screen", and not "restore"
