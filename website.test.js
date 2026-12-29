@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { build } = require('./package.json');
+const { build, version } = require('./package.json');
 
 const SITE = 'https://teeboners.github.io/noctive-tv/', DOCS = path.join(__dirname, 'docs');
 const read = (file) => fs.readFileSync(path.join(DOCS, file), 'utf8');
@@ -21,6 +21,7 @@ if (process.argv.includes('--copy')) {
 const content = (buffer) => buffer.toString('latin1').replaceAll('\r\n', '\n'); // Git may change how lines end in one of the two
 test('the website runs the same page as the app', () => {
   for (const file of copied) assert.ok(fs.existsSync(path.join(ROOT, file)) && content(fs.readFileSync(path.join(ROOT, file))) === content(forWebsite(file)), `${file} changed: node website.test.js --copy`);
+  assert.ok(read('app/demo.js').includes(`version: '${version}'`), 'docs/app/demo.js shows another version');
 });
 
 const links = (html) => [...[...html.matchAll(/\s(?:href|src|content)="([^"\s]+)"/g)].map(([, url]) => url),
