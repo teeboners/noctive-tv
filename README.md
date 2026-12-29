@@ -47,7 +47,7 @@ If Google ever pulls one of them, the TV gets the current version from Google’
 - **Settings.** The gear at the top right has everything else in one place. In **Performance** you decide how much RAM, how many cores, which graphics, and what resolution Android gets. **Restart Android** is for when something gets stuck, and it doesn’t delete anything.
 - **Updates.** When there’s a new version, **New version** shows up on the menu. Press it, and the TV downloads it, installs it, and opens again on its own. **Settings > Updates** says which version you have.
 
-The [guide](GUIDE.md) covers the controls, the known issues, and how to fix them.
+The [guide](GUIDE.md) covers the controls, the known issues, and how to fix them. For anything else, [ask a question](../../discussions/categories/q-a) or [report a problem](../../issues/new/choose).
 
 ## Development
 

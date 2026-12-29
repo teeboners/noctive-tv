@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: I have a question
+    url: https://github.com/teeboners/noctive-tv/discussions/categories/q-a
+    about: How to do something, or whether your PC can run it. You can ask in English or Spanish.

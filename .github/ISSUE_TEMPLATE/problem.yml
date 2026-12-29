@@ -1,0 +1,23 @@
+name: Something isn’t working
+description: An app that won’t open, no picture or sound, an installer that gets stuck…
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What you did, and what you saw. A screenshot helps. You can write in English or Spanish.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Noctive TV version
+      description: It’s in Settings > Updates.
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: Windows, processor, and graphics card
+      placeholder: Windows 11, Ryzen 5 5600, RTX 3060
